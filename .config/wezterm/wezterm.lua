@@ -16,13 +16,25 @@ end
 
 config.automatically_reload_config = true
 config.default_domain = "WSL:Ubuntu-24.04"
-config.launch_menu = {
-    {
-        label = "WSL (home)",
-        domain = { DomainName = "WSL:Ubuntu-24.04" },
+
+config.launch_menu = {}
+
+for _, dom in ipairs(wezterm.default_wsl_domains()) do
+    table.insert(config.launch_menu, {
+        label = dom.name,
+        domain = { DomainName = dom.name },
         cwd = "~",
-    },
-}
+    })
+end
+
+-- config.launch_menu = {
+--     {
+--         label = "WSL (home)",
+--         domain = { DomainName = "WSL:Ubuntu-24.04" },
+--         cwd = "~",
+--     },
+-- }
+
 config.default_cwd = "~"
 config.use_ime = true
 config.color_scheme = "Catppuccin Mocha"
