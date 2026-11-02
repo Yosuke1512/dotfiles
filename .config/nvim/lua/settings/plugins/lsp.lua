@@ -4,11 +4,15 @@ return {
         "neovim/nvim-lspconfig",
         event = { "BufReadPre", "BufNewFile" },
         config = function()
+            -- ここに追加していく
             local servers = {
                 "clangd",
                 "lua_ls",
                 "marksman",
                 "lemminx",
+                "ts_ls",
+                "basedpyright",
+                "ruff",
             }
             for _, server in ipairs(servers) do
                 local ok, err = pcall(require, "settings.plugins.lsp." .. server)
@@ -22,7 +26,7 @@ return {
         end,
     },
 
-    -- jdtls (特殊)
+    -- jdtls (特殊なため個別で設定)
     {
         "neovim/nvim-lspconfig",
         ft = "java",
@@ -49,6 +53,7 @@ return {
         "williamboman/mason-lspconfig.nvim",
         dependencies = { "williamboman/mason.nvim" },
         opts = {
+            -- ここにも
             ensure_installed = {
                 "clangd",
                 "lua_ls",
@@ -56,6 +61,8 @@ return {
                 "jdtls",
                 "lemminx",
                 "ts_ls",
+                "basedpyright",
+                "ruff",
             },
         },
     },

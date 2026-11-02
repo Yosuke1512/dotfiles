@@ -7,7 +7,7 @@ vim.lsp.config.marksman = {
         "markdown",
         "markdown.mdx",
     },
-    root_marker = {
+    root_markers = {
         "marksman.toml",
         ".git",
     },

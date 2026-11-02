@@ -9,13 +9,13 @@ vim.lsp.config.clangd = {
         "objcpp",
         "cuda",
     },
-    root_marker = {
+    root_markers = {
         ".clangd",
         ".clang-tidy",
         ".clang-format",
         "compile_commands.json",
         "compile_flags.txt",
         "configure.ac",
-        "git",
+        ".git",
     },
 }
