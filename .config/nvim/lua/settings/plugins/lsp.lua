@@ -6,13 +6,14 @@ return {
         config = function()
             -- ここに追加していく
             local servers = {
+                "basedpyright",
                 "clangd",
+                "lemminx",
                 "lua_ls",
                 "marksman",
-                "lemminx",
-                "ts_ls",
-                "basedpyright",
                 "ruff",
+                "texlab",
+                "ts_ls",
             }
             for _, server in ipairs(servers) do
                 local ok, err = pcall(require, "settings.plugins.lsp." .. server)
@@ -55,14 +56,15 @@ return {
         opts = {
             -- ここにも
             ensure_installed = {
+                "basedpyright",
                 "clangd",
-                "lua_ls",
-                "marksman",
                 "jdtls",
                 "lemminx",
-                "ts_ls",
-                "basedpyright",
+                "lua_ls",
+                "marksman",
                 "ruff",
+                "texlab",
+                "ts_ls",
             },
         },
     },
