@@ -1,3 +1,5 @@
+local start_dir = vim.fn.getcwd()
+
 return {
     "nvimdev/dashboard-nvim",
     event = "VimEnter",
@@ -26,6 +28,7 @@ return {
                 [[]],
                 [[]],
             },
+            disable_move = true,
             packages = {
                 enable = true,
             },
@@ -35,12 +38,11 @@ return {
                 action = "Telescope find_files cwd=",
             },
             mru = {
+                enable = true,
                 limit = 10,
                 icon = " ",
                 label = "Recent Files",
-            },
-            footer = {
-                "Have a productive day",
+                cwd_only = false,
             },
             shortcut = {
                 {
@@ -64,10 +66,16 @@ return {
                     key = "b",
                 },
                 {
-                    desc = " Neovim configs",
+                    desc = " Dotfiles",
                     group = "Special",
-                    action = "edit ~/.config/nvim/lua/settings/",
-                    key = "n",
+                    action = "cd ~/dotfiles | edit .",
+                    key = ".",
+                },
+                {
+                    desc = "Start dir",
+                    group = "Special",
+                    action = "cd " .. vim.fn.fnameescape(start_dir) .. " | edit .",
+                    key = ","
                 },
                 {
                     desc = "Quit",
@@ -76,6 +84,49 @@ return {
                     key = "q",
                 },
             },
+            footer = {
+                "",
+                "Have a productive day",
+            },
         },
     },
+
+    -- ダッシュボード上ではカーソルを表示しない
+    config = function(_, opts)
+        require("dashboard").setup(opts)
+
+        local saved_guicursor = nil
+        local group = vim.api.nvim_create_augroup("DashboardHideCursor", { clear = true })
+
+        local function hide_cursor()
+            if saved_guicursor then return end
+            saved_guicursor = vim.o.guicursor
+            vim.api.nvim_set_hl(0, "HiddenCursor", { blend = 100, nocombine = true })
+            vim.o.guicursor = "a:HiddenCursor"
+        end
+
+        local function show_cursor()
+            if not saved_guicursor then return end
+            vim.o.guicursor = saved_guicursor
+            saved_guicursor = nil
+        end
+
+        vim.api.nvim_create_autocmd("FileType", {
+            group = group,
+            pattern = "dashboard",
+            callback = function(ev)
+                hide_cursor()
+                vim.api.nvim_create_autocmd({ "BufLeave", "BufWipeout" }, {
+                    group = group,
+                    buffer = ev.buf,
+                    callback = show_cursor,
+                })
+                vim.api.nvim_create_autocmd("BufEnter", {
+                    group = group,
+                    buffer = ev.buf,
+                    callback = hide_cursor,
+                })
+            end,
+        })
+    end,
 }
