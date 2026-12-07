@@ -233,12 +233,12 @@ map("n", "gM", "<cmd>Glance implementations<CR>")
 --------------------------------------------------------------------------------
 
 -- 英和翻訳
-map("n", "<leader>tej", "<cmd>TranslateW<CR>", opts, { desc = "英->和翻訳" })
-map("v", "<leader>tej", ":TranslateW<CR>", opts, { desc = "英->和翻訳" })
+map("n", "<leader>tej", "<cmd>TranslateW<CR>", vim.tbl_extend("force", opts, { desc = "英->和翻訳" }))
+map("v", "<leader>tej", ":TranslateW<CR>", vim.tbl_extend("force", opts, { desc = "英->和翻訳" }))
 
 -- 和英翻訳
-map("n", "<leader>tje", "<cmd>TranslateW!<CR>", opts, { desc = "和->英翻訳" })
-map("v", "<leader>tje", ":TranslateW!<CR>", opts, { desc = "和->英翻訳" })
+map("n", "<leader>tje", "<cmd>TranslateW!<CR>", vim.tbl_extend("force", opts, { desc = "和->英翻訳" }))
+map("v", "<leader>tje", ":TranslateW!<CR>", vim.tbl_extend("force", opts, { desc = "和->英翻訳" }))
 
 
 --------------------------------------------------------------------------------
@@ -253,7 +253,7 @@ map("n", "<C-p>", "<cmd>MarkdownPreviewToggle<CR>")
 -- showkeys
 --------------------------------------------------------------------------------
 
-map("n", "<S-k>", "<cmd>ShowkeysToggle", opts, { desc = "ShowkeysToggle"})
+map("n", "<leader>tk", "<cmd>ShowkeysToggle<CR>", vim.tbl_extend("force", opts, { desc = "ShowkeysToggle" }))
 
 
 

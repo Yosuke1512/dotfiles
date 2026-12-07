@@ -1,1 +1,1 @@
-vim.lsp.config("texlab")
+vim.lsp.config("texlab", {})

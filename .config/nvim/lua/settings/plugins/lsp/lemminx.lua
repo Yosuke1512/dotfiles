@@ -1,3 +1,2 @@
-vim.lsp.config.lemminx = {
-    capabilities = require('cmp_nvim_lsp').default_capabilities(),
-}
+-- 補完用の capabilities は blink.cmp が vim.lsp.config("*") に設定する
+vim.lsp.config("lemminx", {})

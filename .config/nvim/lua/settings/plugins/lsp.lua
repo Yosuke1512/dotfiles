@@ -8,6 +8,7 @@ return {
             local servers = {
                 "basedpyright",
                 "clangd",
+                "jdtls",
                 "lemminx",
                 "lua_ls",
                 "marksman",
@@ -23,21 +24,6 @@ return {
                         vim.log.levels.ERROR
                     )
                 end
-            end
-        end,
-    },
-
-    -- jdtls (特殊なため個別で設定)
-    {
-        "neovim/nvim-lspconfig",
-        ft = "java",
-        config = function()
-            local ok, err = pcall(require, "settings.plugins.lsp.jdtls")
-            if not ok then
-                vim.notify(
-                    "Failed to load LSP config for: jdtls\n" .. err,
-                    vim.log.levels.ERROR
-                )
             end
         end,
     },
