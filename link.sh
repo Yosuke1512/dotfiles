@@ -70,7 +70,7 @@ if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
     WIN_HOME="$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r' || true)"
     if [[ -n "$WIN_HOME" ]]; then
         WIN_HOME="$(wslpath "$WIN_HOME")"
-        # WezTerm の設定を変えたら、もう一度このスクリプトを実行する
+        # WezTerm の設定。以降の変更は .config/wezterm/watch_wezterm.sh が自動で同期する
         for f in "$DOTFILES"/.config/wezterm/*.lua; do
             name="$(basename "$f")"
             copy ".config/wezterm/$name" "$WIN_HOME/.config/wezterm/$name"
