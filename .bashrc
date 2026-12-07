@@ -101,15 +101,7 @@ eval $(dircolors -b ~/.dircolors)
 # ==============================================================================
 # === oh-my-posh ===============================================================
 # ==============================================================================
-# eval "$(oh-my-posh init bash --config ~/.poshthemes/catppuccin.omp.json)"
-# eval "$(oh-my-posh init bash --config ~/.poshthemes/cloud-context.omp.json)"
 eval "$(oh-my-posh init bash --config ~/.poshthemes/craver.omp.json)"
-# eval "$(oh-my-posh init bash --config ~/.poshthemes/dracula.omp.json)"
-# eval "$(oh-my-posh init bash --config ~/.poshthemes/huvix.omp.json)"
-# eval "$(oh-my-posh init bash --config ~/.poshthemes/jblab_2021.omp.json)"
-# eval "$(oh-my-posh init bash --config ~/.poshthemes/larserikfinholt.omp.json)"
-# eval "$(oh-my-posh init bash --config ~/.poshthemes/material.omp.json)"
-# eval "$(oh-my-posh init bash --config ~/.poshthemes/nordtron.omp.json)"
 
 
 # ==============================================================================
