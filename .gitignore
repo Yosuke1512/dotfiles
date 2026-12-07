@@ -8,3 +8,6 @@ link.local.sh
 .vim/*
 !.vim/autoload/
 !.vim/template/
+
+# Vim の undo ファイル
+*.un~
