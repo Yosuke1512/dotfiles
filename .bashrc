@@ -105,33 +105,6 @@ eval "$(oh-my-posh init bash --config ~/.poshthemes/craver.omp.json)"
 
 
 # ==============================================================================
-# === Wezterm ==================================================================
-# ==============================================================================
-
-# 1. 情報を Wezterm に送る汎用関数
-__wezterm_osc() {
-    printf '\033]1337;SetUserVar=%s=%s\007' "$1" "$(echo -n "$2" | base64)"
-}
-
-# 2. コマンド実行直前に実行名を送る
-__wezterm_preexec() {
-    # 制御用コマンドや printf 自体は無視
-    [[ "$BASH_COMMAND" =~ ^(__wezterm|printf|echo) ]] && return
-    __wezterm_osc "WEZTERM_PROG" "${BASH_COMMAND%% *}"
-}
-trap '__wezterm_preexec' DEBUG
-
-# 3. プロンプト表示直前（コマンド終了後）に状態をリセット
-# OMPのフックの後に実行されるよう、単純に末尾に追加
-__wezterm_set_cwd() { printf '\033]7;file://%s%s\033\\' "$HOSTNAME" "$PWD"; }
-__wezterm_set_bash() { __wezterm_osc "WEZTERM_PROG" "bash"; }
-
-# PROMPT_COMMAND への統合（重複防止付き）
-[[ "$PROMPT_COMMAND" != *"__wezterm_set_bash"* ]] && \
-    PROMPT_COMMAND="${PROMPT_COMMAND%;};__wezterm_set_cwd;__wezterm_set_bash"
-
-
-# ==============================================================================
 # === go =======================================================================
 # ==============================================================================
 export PATH="$PATH:$HOME/go/bin"
@@ -170,16 +143,6 @@ fi
 
 
 # ==============================================================================
-# === WezTerm ==================================================================
-# ==============================================================================
-# WSL のときだけ、WezTerm の設定を Windows のユーザーフォルダに同期するスクリプトを起動する
-# （この .bashrc の実体があるリポジトリ内の .config/wezterm/watch_wezterm.sh）
-if [[ -n "$WSL_DISTRO_NAME" ]] && ! pgrep -f "watch_wezterm.sh" > /dev/null; then
-    nohup "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.config/wezterm/watch_wezterm.sh" > /dev/null 2>&1 &
-fi
-
-
-# ==============================================================================
 # === npm ======================================================================
 # ==============================================================================
 export PATH="$HOME/.npm-global/bin:$PATH"
@@ -201,3 +164,60 @@ export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init --path)"
 source ~/.local/bin/myenv/bin/activate  # Auto activate
 
+
+# ==============================================================================
+# === WezTerm ==================================================================
+# ==============================================================================
+# PROMPT_COMMAND に処理を足して DEBUG trap を仕掛けるので、ほかの設定が終わったこのファイルの
+# 最後に置く（途中で仕掛けると、それより後の初期化のコマンドでも trap が動いてしまう）
+
+# WSL のときだけ、WezTerm の設定を Windows のユーザーフォルダに同期するスクリプトを起動する
+# （この .bashrc の実体があるリポジトリ内の .config/wezterm/watch_wezterm.sh）
+if [[ -n "$WSL_DISTRO_NAME" ]] && ! pgrep -f "watch_wezterm.sh" > /dev/null; then
+    nohup "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.config/wezterm/watch_wezterm.sh" > /dev/null 2>&1 &
+fi
+
+# タブに実行中のプログラム名と現在のディレクトリを出すため、WezTerm に情報を送る
+# WezTerm 以外のターミナルや、出力がターミナルでないときは制御文字を出さない
+if [[ "$TERM_PROGRAM" == "WezTerm" && -t 1 ]]; then
+    # WezTerm のユーザー変数を設定する（値は base64 で送る）
+    __wezterm_set_user_var() {
+        printf '\033]1337;SetUserVar=%s=%s\007' "$1" "$(printf '%s' "$2" | base64)"
+    }
+
+    # 現在のディレクトリを送る
+    __wezterm_set_cwd() {
+        printf '\033]7;file://%s%s\033\\' "$HOSTNAME" "$PWD"
+    }
+
+    # コマンドを実行する直前に、そのプログラム名を送る（DEBUG trap から呼ぶ）
+    # DEBUG trap はパイプの各コマンドや PROMPT_COMMAND の中の関数でも動くので、フラグを使って
+    # プロンプトを出してから最初のコマンド（入力したコマンドの先頭）のときだけ送る
+    __wezterm_preexec() {
+        [[ -n "$__wezterm_skip" || -n "${COMP_LINE-}" ]] && return
+        [[ "$BASH_COMMAND" == __wezterm_* ]] && return
+        __wezterm_skip=1
+        __wezterm_set_user_var WEZTERM_PROG "${BASH_COMMAND%% *}"
+    }
+
+    # PROMPT_COMMAND の最初：中の関数（zoxide や oh-my-posh）では送らないようにフラグを立てる
+    # 後ろの関数が直前のコマンドの終了ステータスを使うので、$? を変えない
+    __wezterm_prompt_start() {
+        local status=$?
+        __wezterm_skip=1
+        return "$status"
+    }
+
+    # PROMPT_COMMAND の最後：状態を bash に戻し、次に入力したコマンドで送れるようにフラグを下ろす
+    __wezterm_prompt_end() {
+        __wezterm_set_cwd
+        __wezterm_set_user_var WEZTERM_PROG bash
+        __wezterm_skip=
+    }
+
+    # .bashrc を読み直したときに二重に足さない
+    if [[ "$PROMPT_COMMAND" != *__wezterm_prompt_end* ]]; then
+        PROMPT_COMMAND="__wezterm_prompt_start;${PROMPT_COMMAND:+${PROMPT_COMMAND%;};}__wezterm_prompt_end"
+    fi
+    trap '__wezterm_preexec' DEBUG
+fi

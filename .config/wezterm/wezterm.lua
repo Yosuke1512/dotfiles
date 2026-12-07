@@ -145,11 +145,6 @@ wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_wid
     -- proc 取得
     local proc_name = tab.active_pane.user_vars.WEZTERM_PROG or "bash"
 
-    -- _omp_hook の時, bash に書き換え
-    if proc_name == "_omp_hook" then
-        proc_name = "bash"
-    end
-
     -- タイトル組立て
     local title = "  " .. proc_name .. " [ " .. cwd_name .. " ]" .. "   "
 
