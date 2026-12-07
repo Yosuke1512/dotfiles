@@ -1,21 +1,91 @@
 #!/bin/bash
-ln -sf ~/dotfiles/.bashrc ~/.bashrc
-ln -sf ~/dotfiles/.bash_aliases ~/.bash_aliases
-ln -sf ~/dotfiles/.dircolors ~/.dircolors
-ln -sf ~/dotfiles/.vimrc ~/.vimrc
-ln -sfn ~/dotfiles/.vim ~/.vim
-ln -sfn ~/dotfiles/.config/nvim ~/.config/nvim
-ln -sfn ~/dotfiles/.poshthemes ~/.poshthemes
-ln -sfn ~/dotfiles/.config/wezterm /mnt/c/Users/yosuk/.config/wezterm
+# dotfiles のリンクを張る（何度実行してもよい）
+# 置き換える既存のファイルやディレクトリは ~/.dotfiles_backup/<日時>/ に退避する
+set -eu
 
-cat << EOS
-設定ファイルを置き換えました
-.bashrc
-.bash_aliases
-.dircolors
-.vimrc
-.vim/
-.config/nvim/
-.poshthemes/
-.config/wezterm/
-EOS
+# このスクリプトがあるリポジトリ（シンボリックリンク経由で起動しても実体を指す）
+DOTFILES="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+BACKUP_DIR="$HOME/.dotfiles_backup/$(date +%Y%m%d_%H%M%S)"
+BACKED_UP=0
+
+# 既存のファイル・ディレクトリ・リンクを、元の絶対パスと同じ構造で退避する
+backup() {
+    local path="$1"
+    local dest="$BACKUP_DIR$path"
+    mkdir -p "$(dirname "$dest")"
+    mv "$path" "$dest"
+    BACKED_UP=1
+    echo "退避:     $path -> $dest"
+}
+
+# link <リポジトリ内のパス> <リンクを置く場所>
+link() {
+    local src="$DOTFILES/$1" dst="$2"
+    if [[ ! -e "$src" ]]; then
+        echo "スキップ: $src がない" >&2
+        return 0
+    fi
+    if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
+        echo "済み:     $dst"
+        return 0
+    fi
+    # ln -sfn はリンクを置く場所が実在するディレクトリだと、その中にリンクを作ってしまう。
+    # そのため既存のものは先に退避する
+    if [[ -e "$dst" || -L "$dst" ]]; then
+        backup "$dst"
+    fi
+    mkdir -p "$(dirname "$dst")"
+    ln -s "$src" "$dst"
+    echo "リンク:   $dst -> $src"
+}
+
+# copy <リポジトリ内のファイル> <コピー先>
+# Windows のアプリは WSL のシンボリックリンクを辿れないので、リンクの代わりにコピーする
+copy() {
+    local src="$DOTFILES/$1" dst="$2"
+    if [[ -f "$dst" ]] && cmp -s "$src" "$dst"; then
+        echo "済み:     $dst"
+        return 0
+    fi
+    if [[ -e "$dst" || -L "$dst" ]]; then
+        backup "$dst"
+    fi
+    mkdir -p "$(dirname "$dst")"
+    cp "$src" "$dst"
+    echo "コピー:   $dst <- $src"
+}
+
+# === WSL / Linux ==============================================================
+link .bashrc ~/.bashrc
+link .bash_aliases ~/.bash_aliases
+link .dircolors ~/.dircolors
+link .vimrc ~/.vimrc
+link .vim ~/.vim
+link .config/nvim ~/.config/nvim
+link .poshthemes ~/.poshthemes
+
+# === Windows（WSL のときだけ）==================================================
+if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
+    # ユーザー名を直接書かず、Windows から取得する
+    WIN_HOME="$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r' || true)"
+    if [[ -n "$WIN_HOME" ]]; then
+        WIN_HOME="$(wslpath "$WIN_HOME")"
+        # WezTerm の設定を変えたら、もう一度このスクリプトを実行する
+        for f in "$DOTFILES"/.config/wezterm/*.lua; do
+            name="$(basename "$f")"
+            copy ".config/wezterm/$name" "$WIN_HOME/.config/wezterm/$name"
+        done
+    else
+        echo "スキップ: Windows のユーザーフォルダを取得できなかった" >&2
+    fi
+fi
+
+# === 環境固有の設定 ===========================================================
+# link.local.sh（git 管理外）があれば読み込む。中では link と copy が使える
+if [[ -f "$DOTFILES/link.local.sh" ]]; then
+    source "$DOTFILES/link.local.sh"
+fi
+
+if [[ "$BACKED_UP" == 1 ]]; then
+    echo "置き換えたものは $BACKUP_DIR に退避しました"
+fi
