@@ -3,3 +3,8 @@ link.local.sh
 
 # マシンごとに用意するもの（Python 仮想環境の中身は requirements.txt で管理する）
 .local/
+
+# Vim: vim-plug 本体とひな形だけを管理する（プラグインや履歴などは管理しない）
+.vim/*
+!.vim/autoload/
+!.vim/template/
