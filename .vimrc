@@ -103,9 +103,9 @@ let g:indent_guides_guide_size = 1
 "プラグイン提供のカラースキーマ無効化
 let g:indent_guides_auto_colors = 0
 "奇数番目の色
-autocmd VimEnter, Colorscheme * :hi IndentGuidesOdd     guibg=grey ctermbg=240
+autocmd VimEnter,ColorScheme * :hi IndentGuidesOdd     guibg=grey ctermbg=240
 "偶数番目の色
-autocmd VimEnter, Colorscheme * :hi IndentGuidesEven    guibg=grey ctermbg=240
+autocmd VimEnter,ColorScheme * :hi IndentGuidesEven    guibg=grey ctermbg=240
 
 
 "--------------------------------------------------------------------
