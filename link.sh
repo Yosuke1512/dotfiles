@@ -56,9 +56,9 @@ copy() {
 }
 
 # === WSL / Linux ==============================================================
-link .bashrc ~/.bashrc
-link .bash_aliases ~/.bash_aliases
-link .dircolors ~/.dircolors
+link bash/.bashrc ~/.bashrc
+link bash/.bash_aliases ~/.bash_aliases
+link bash/.dircolors ~/.dircolors
 link vim/.vimrc ~/.vimrc
 link vim ~/.vim
 link .ycm_extra_conf.py ~/.ycm_extra_conf.py
