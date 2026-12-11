@@ -136,9 +136,9 @@ export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 # === AutoHotKey ===============================================================
 # ==============================================================================
 # WSL のときだけ、.ahk を Windows のスタートアップフォルダに同期するスクリプトを起動する
-# （この .bashrc の実体があるリポジトリ内の .ahk/watch_ahk.sh）
+# （この .bashrc の実体があるリポジトリ内の ahk/watch_ahk.sh）
 if [[ -n "$WSL_DISTRO_NAME" ]] && ! pgrep -f "watch_ahk.sh" > /dev/null; then
-    nohup "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.ahk/watch_ahk.sh" > /dev/null 2>&1 &
+    nohup "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/ahk/watch_ahk.sh" > /dev/null 2>&1 &
 fi
 
 
