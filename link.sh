@@ -63,7 +63,7 @@ link vim/.vimrc ~/.vimrc
 link vim ~/.vim
 link .ycm_extra_conf.py ~/.ycm_extra_conf.py
 link .config/nvim ~/.config/nvim
-link .poshthemes ~/.poshthemes
+link poshthemes ~/.poshthemes
 # Claude Code：~/.claude には認証情報や履歴もあるので、設定ファイルだけをリンクする
 # リポジトリでは .claude/ に置くと、ここで Claude Code を使ったときにプロジェクトの設定としても読まれるので claude/ に置く
 link claude/settings.json ~/.claude/settings.json
