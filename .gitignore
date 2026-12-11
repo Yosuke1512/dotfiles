@@ -1,6 +1,9 @@
 # 環境固有のリンク設定（link.sh が読み込む）
 link.local.sh
 
+# 手元の作業メモ
+list.md
+
 # マシンごとに用意するもの（Python 仮想環境の中身は requirements.txt で管理する）
 .local/
 
