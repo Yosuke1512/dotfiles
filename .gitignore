@@ -9,9 +9,10 @@ task.md
 .local/
 
 # Vim: vim-plug 本体とひな形だけを管理する（プラグインや履歴などは管理しない）
-.vim/*
-!.vim/autoload/
-!.vim/template/
+vim/*
+!vim/.vimrc
+!vim/autoload/
+!vim/template/
 
 # Claude Code をこのリポジトリで使うと作られる、このプロジェクト用のローカル設定
 .claude/settings.local.json

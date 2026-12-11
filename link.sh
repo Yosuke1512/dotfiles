@@ -59,8 +59,8 @@ copy() {
 link .bashrc ~/.bashrc
 link .bash_aliases ~/.bash_aliases
 link .dircolors ~/.dircolors
-link .vimrc ~/.vimrc
-link .vim ~/.vim
+link vim/.vimrc ~/.vimrc
+link vim ~/.vim
 link .ycm_extra_conf.py ~/.ycm_extra_conf.py
 link .config/nvim ~/.config/nvim
 link .poshthemes ~/.poshthemes
