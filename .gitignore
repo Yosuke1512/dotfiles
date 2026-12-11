@@ -3,6 +3,7 @@ link.local.sh
 
 # 手元の作業メモ
 list.md
+task.md
 
 # マシンごとに用意するもの（Python 仮想環境の中身は requirements.txt で管理する）
 .local/
