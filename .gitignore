@@ -9,5 +9,8 @@ link.local.sh
 !.vim/autoload/
 !.vim/template/
 
+# Claude Code をこのリポジトリで使うと作られる、このプロジェクト用のローカル設定
+.claude/settings.local.json
+
 # Vim の undo ファイル
 *.un~
