@@ -62,7 +62,7 @@ link .dircolors ~/.dircolors
 link vim/.vimrc ~/.vimrc
 link vim ~/.vim
 link .ycm_extra_conf.py ~/.ycm_extra_conf.py
-link .config/nvim ~/.config/nvim
+link nvim ~/.config/nvim
 link poshthemes ~/.poshthemes
 # Claude Code：~/.claude には認証情報や履歴もあるので、設定ファイルだけをリンクする
 # リポジトリでは .claude/ に置くと、ここで Claude Code を使ったときにプロジェクトの設定としても読まれるので claude/ に置く
@@ -76,10 +76,10 @@ if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
     WIN_HOME="$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r' || true)"
     if [[ -n "$WIN_HOME" ]]; then
         WIN_HOME="$(wslpath "$WIN_HOME")"
-        # WezTerm の設定。以降の変更は .config/wezterm/watch_wezterm.sh が自動で同期する
-        for f in "$DOTFILES"/.config/wezterm/*.lua; do
+        # WezTerm の設定。以降の変更は wezterm/watch_wezterm.sh が自動で同期する
+        for f in "$DOTFILES"/wezterm/*.lua; do
             name="$(basename "$f")"
-            copy ".config/wezterm/$name" "$WIN_HOME/.config/wezterm/$name"
+            copy "wezterm/$name" "$WIN_HOME/.config/wezterm/$name"
         done
     else
         echo "スキップ: Windows のユーザーフォルダを取得できなかった" >&2

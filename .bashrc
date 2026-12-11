@@ -172,9 +172,9 @@ source ~/.local/bin/myenv/bin/activate  # Auto activate
 # 最後に置く（途中で仕掛けると、それより後の初期化のコマンドでも trap が動いてしまう）
 
 # WSL のときだけ、WezTerm の設定を Windows のユーザーフォルダに同期するスクリプトを起動する
-# （この .bashrc の実体があるリポジトリ内の .config/wezterm/watch_wezterm.sh）
+# （この .bashrc の実体があるリポジトリ内の wezterm/watch_wezterm.sh）
 if [[ -n "$WSL_DISTRO_NAME" ]] && ! pgrep -f "watch_wezterm.sh" > /dev/null; then
-    nohup "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.config/wezterm/watch_wezterm.sh" > /dev/null 2>&1 &
+    nohup "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/wezterm/watch_wezterm.sh" > /dev/null 2>&1 &
 fi
 
 # タブに実行中のプログラム名と現在のディレクトリを出すため、WezTerm に情報を送る
