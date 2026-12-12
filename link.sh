@@ -83,6 +83,8 @@ if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
             name="$(basename "$f")"
             copy "wezterm/$name" "$WIN_HOME/.config/wezterm/$name"
         done
+        # GlazeWM の設定。以降の変更は glazewm/watch_glazewm.sh が自動で同期する
+        copy glazewm/config.yaml "$WIN_HOME/.glzr/glazewm/config.yaml"
     else
         echo "スキップ: Windows のユーザーフォルダを取得できなかった" >&2
     fi
