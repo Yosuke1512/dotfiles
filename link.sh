@@ -69,6 +69,8 @@ link poshthemes ~/.poshthemes
 link claude/settings.json ~/.claude/settings.json
 link claude/CLAUDE.md ~/.claude/CLAUDE.md
 link claude/RTK.md ~/.claude/RTK.md
+# rtk：Claude Code のフック（claude/settings.json の rtk hook claude）が使う設定
+link rtk ~/.config/rtk
 
 # === Windows（WSL のときだけ）==================================================
 if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
