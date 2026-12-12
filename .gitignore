@@ -1,5 +1,5 @@
-# 環境固有のリンク設定（link.sh が読み込む）
-link.local.sh
+# 環境固有のリンク設定（bin/link.sh が読み込む）
+bin/link.local.sh
 
 # 手元の作業メモ
 list.md

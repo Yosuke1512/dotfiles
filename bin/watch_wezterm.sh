@@ -2,8 +2,9 @@
 # WSL 側の WezTerm の設定（*.lua）の変更を監視し、Windows のユーザーフォルダに同期する
 # Windows のアプリは WSL のシンボリックリンクを辿れないので、コピーで同期する
 
-# このスクリプトがあるディレクトリを監視する（シンボリックリンク経由で起動しても実体を指す）
-SOURCE_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+# リポジトリの wezterm/ を監視する（このスクリプトの実体は <ルート>/bin/ にある。シンボリックリンク経由で起動しても実体を指す）
+DOTFILES="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+SOURCE_DIR="$DOTFILES/wezterm"
 
 # Windows のユーザーフォルダ（ユーザー名を直接書かず、Windows から取得する）
 USERPROFILE_WIN="$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')"

@@ -140,7 +140,7 @@ DOTFILES="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 
 # WSL のときだけ、.ahk を Windows のスタートアップフォルダに同期するスクリプトを起動する
 if [[ -n "$WSL_DISTRO_NAME" ]] && ! pgrep -f "watch_ahk.sh" > /dev/null; then
-    nohup "$DOTFILES/ahk/watch_ahk.sh" > /dev/null 2>&1 &
+    nohup "$DOTFILES/bin/watch_ahk.sh" > /dev/null 2>&1 &
 fi
 
 
@@ -149,7 +149,7 @@ fi
 # ==============================================================================
 # WSL のときだけ、GlazeWM の設定を Windows のユーザーフォルダに同期するスクリプトを起動する
 if [[ -n "$WSL_DISTRO_NAME" ]] && ! pgrep -f "watch_glazewm.sh" > /dev/null; then
-    nohup "$DOTFILES/glazewm/watch_glazewm.sh" > /dev/null 2>&1 &
+    nohup "$DOTFILES/bin/watch_glazewm.sh" > /dev/null 2>&1 &
 fi
 
 
@@ -184,7 +184,7 @@ source ~/.local/bin/myenv/bin/activate  # Auto activate
 
 # WSL のときだけ、WezTerm の設定を Windows のユーザーフォルダに同期するスクリプトを起動する
 if [[ -n "$WSL_DISTRO_NAME" ]] && ! pgrep -f "watch_wezterm.sh" > /dev/null; then
-    nohup "$DOTFILES/wezterm/watch_wezterm.sh" > /dev/null 2>&1 &
+    nohup "$DOTFILES/bin/watch_wezterm.sh" > /dev/null 2>&1 &
 fi
 
 # タブに実行中のプログラム名と現在のディレクトリを出すため、WezTerm に情報を送る

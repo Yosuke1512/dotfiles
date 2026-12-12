@@ -4,8 +4,9 @@
 # 設定はリポジトリ側で編集する。Windows 側で直接編集しても、次に同期したときに上書きされる
 # GlazeWM はファイルが変わっても自動では読み直さないので、反映するには alt+shift+r（wm-reload-config）を押す
 
-# このスクリプトがあるディレクトリを監視する（シンボリックリンク経由で起動しても実体を指す）
-SOURCE_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+# リポジトリの glazewm/ を監視する（このスクリプトの実体は <ルート>/bin/ にある。シンボリックリンク経由で起動しても実体を指す）
+DOTFILES="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+SOURCE_DIR="$DOTFILES/glazewm"
 
 # Windows のユーザーフォルダ（ユーザー名を直接書かず、Windows から取得する）
 USERPROFILE_WIN="$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')"

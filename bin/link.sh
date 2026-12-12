@@ -3,8 +3,8 @@
 # 置き換える既存のファイルやディレクトリは ~/.dotfiles_backup/<日時>/ に退避する
 set -eu
 
-# このスクリプトがあるリポジトリ（シンボリックリンク経由で起動しても実体を指す）
-DOTFILES="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# リポジトリのルート（このスクリプトの実体は <ルート>/bin/link.sh にある。シンボリックリンク経由で起動しても実体を指す）
+DOTFILES="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 BACKUP_DIR="$HOME/.dotfiles_backup/$(date +%Y%m%d_%H%M%S)"
 BACKED_UP=0
 
@@ -78,12 +78,12 @@ if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
     WIN_HOME="$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r' || true)"
     if [[ -n "$WIN_HOME" ]]; then
         WIN_HOME="$(wslpath "$WIN_HOME")"
-        # WezTerm の設定。以降の変更は wezterm/watch_wezterm.sh が自動で同期する
+        # WezTerm の設定。以降の変更は bin/watch_wezterm.sh が自動で同期する
         for f in "$DOTFILES"/wezterm/*.lua; do
             name="$(basename "$f")"
             copy "wezterm/$name" "$WIN_HOME/.config/wezterm/$name"
         done
-        # GlazeWM の設定。以降の変更は glazewm/watch_glazewm.sh が自動で同期する
+        # GlazeWM の設定。以降の変更は bin/watch_glazewm.sh が自動で同期する
         copy glazewm/config.yaml "$WIN_HOME/.glzr/glazewm/config.yaml"
     else
         echo "スキップ: Windows のユーザーフォルダを取得できなかった" >&2
@@ -91,9 +91,9 @@ if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
 fi
 
 # === 環境固有の設定 ===========================================================
-# link.local.sh（git 管理外）があれば読み込む。中では link と copy が使える
-if [[ -f "$DOTFILES/link.local.sh" ]]; then
-    source "$DOTFILES/link.local.sh"
+# bin/link.local.sh（git 管理外）があれば読み込む。中では link と copy が使える
+if [[ -f "$DOTFILES/bin/link.local.sh" ]]; then
+    source "$DOTFILES/bin/link.local.sh"
 fi
 
 if [[ "$BACKED_UP" == 1 ]]; then

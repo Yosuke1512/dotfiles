@@ -1,8 +1,9 @@
 #!/bin/bash
 # WSL 側の .ahk ファイルの変更を監視し、Windows のスタートアップフォルダに同期する
 
-# このスクリプトがあるディレクトリを監視する（シンボリックリンク経由で起動しても実体を指す）
-SOURCE_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+# リポジトリの ahk/ を監視する（このスクリプトの実体は <ルート>/bin/ にある。シンボリックリンク経由で起動しても実体を指す）
+DOTFILES="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+SOURCE_DIR="$DOTFILES/ahk"
 
 # Windows のスタートアップフォルダ（ユーザー名を直接書かず、Windows から取得する）
 APPDATA_WIN="$(cmd.exe /c 'echo %APPDATA%' 2>/dev/null | tr -d '\r')"
