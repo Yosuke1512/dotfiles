@@ -1,0 +1,77 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 概要
+
+WSL（Ubuntu）と、そこから使う Windows のアプリ（WezTerm、GlazeWM、AutoHotKey）の dotfiles。ビルドやテスト、lint の仕組みはない。
+
+## コマンド
+
+```bash
+bin/install.sh                # 新しいマシンで1回実行する。ツールを入れ、bin/link.sh を実行し、Vim と Neovim のプラグインまで入れる
+bin/install.sh --with-tex     # TeX Live も入れる（--with-docker で Docker も。--no-link でリンクとプラグインを飛ばす）
+bin/link.sh                   # リンクとコピーをやり直す。何度実行してもよい
+nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-lock.json のとおりに入れる
+```
+
+- `install.sh` と `link.sh` はどちらも何度実行してもよい。入っているものやリンク済みのものは飛ばし、更新はしない
+- 監視スクリプト（`bin/watch_*.sh`）は WSL のとき `.bashrc` が起動する。スクリプトを書き換えたら `pkill -f watch_wezterm.sh` などで止めてから新しいシェルを開く
+- Python の仮想環境 `~/.local/bin/myenv`（pyenv の Python 3.12.0）の中身は `requirements.txt` で管理する。合わせ直すときは仮想環境を消してから `install.sh` を実行する
+
+## 構成
+
+### 1アプリ1フォルダ、置き場所は `bin/link.sh` に書く
+
+- アプリごとのフォルダをリポジトリのルートに置く。フォルダ名にドットを付けない
+- 特に `.claude/` は使わない。ここで Claude Code を使うとプロジェクトの設定として読まれてしまうので、Claude Code のユーザー設定は `claude/` に置く。`claude/CLAUDE.md` はユーザー全体の指示（`~/.claude/CLAUDE.md` のリンク元）で、このリポジトリ用の指示ではない
+- スクリプト（`*.sh`）はアプリのフォルダに入れず、すべて `bin/` に置く
+- ホームのどこに置くかは `bin/link.sh` に1行ずつ書く。新しい設定を追加したら、フォルダを作って `link.sh` に1行足す
+- マシン固有のリンクは `bin/link.local.sh`（git 管理外）に書く。`link.sh` が読み込み、中で `link` と `copy` が使える
+
+### リンクとコピーの使い分け
+
+- WSL 側の設定（`bash/`、`vim/`、`nvim/`、`poshthemes/`、`claude/`、`rtk/`）はシンボリックリンクで置く。置き換えた既存のファイルは `~/.dotfiles_backup/<日時>/` に退避する
+- Windows のアプリは WSL のシンボリックリンクを辿れないので、`wezterm/`、`glazewm/`、`ahk/` はコピーする。`link.sh` が最初にコピーし、以降は `.bashrc` から起動した `bin/watch_*.sh` が `inotifywait` で変更を見て Windows 側へコピーする
+  - 設定はリポジトリ側で編集する。Windows 側で直接編集しても次の同期で上書きされる
+  - WezTerm と GlazeWM の監視は削除を Windows 側に反映しない（エディタが保存時にファイルを一度移すため）。AutoHotKey の監視は削除も反映する
+  - GlazeWM は自動では読み直さないので、反映するには alt+shift+r を押す
+- Windows のユーザーフォルダは `cmd.exe /c 'echo %USERPROFILE%'` と `wslpath` で求める。ユーザー名をパスに直接書かない
+- Windows 側のツール自体は `install.sh` では入れない
+
+### リポジトリのルートの求め方
+
+スクリプトと `.bashrc` は、自分の実体の場所（`readlink -f "${BASH_SOURCE[0]}"`）からリポジトリのルートを求める。シンボリックリンク経由で起動されても正しいパスになる。`.bashrc` では `cd` が zoxide に置き換わっているので `builtin cd` を使う。
+
+### ホームのファイルはリポジトリへのリンク
+
+`~/.bashrc` などはリポジトリへのリンクなので、インストーラーが `~/.bashrc` に書き足すとリポジトリが書き換わる。そのため `install.sh` では次のようにしている。ツールを追加するときも同じ方針にする。
+
+- fzf は `--no-update-rc`、rustup は `--no-modify-path` で入れ、読み込みは `.bashrc` に自分で書く
+- nvm はインストールスクリプトを使わず、git clone で入れる
+- `rtk init -g` は実行しない（それが書き換える `~/.claude/` の `settings.json`、`CLAUDE.md`、`RTK.md` は `claude/` で管理している）
+- 実行の前後で `git status` を比べ、リポジトリが変わっていたら知らせる
+
+### Claude Code と rtk
+
+- `claude/settings.json` の PreToolUse フックで、Bash コマンドを `rtk hook claude` に通す。rtk の設定は `rtk/`（`~/.config/rtk` にフォルダごとリンク）
+- `rtk/pipeline.toml` には API キーの環境変数名だけを書き、キーそのものは書かない
+
+### Neovim（`nvim/`）
+
+- `init.lua` → `lua/settings/core/`（オプションとキーマップ）と `lua/settings/lazy.lua`（lazy.nvim）
+- プラグインは `lua/settings/plugins/` に1プラグイン1ファイルで置く。`{ import = "settings.plugins" }` で全部読み込まれるので、ファイルを足すだけでよい
+- LSP を追加するときは、`lua/settings/plugins/lsp.lua` の `servers` と `ensure_installed` の2か所に名前を足し、`lua/settings/plugins/lsp/<名前>.lua` に `vim.lsp.config(...)` で設定を書く。LSP 本体は mason が Neovim を初めて開いたときに入れる
+- Neovim は PPA（unstable）の新しいものを前提にしている（`vim.lsp.config` などを使う）
+- `lazy-lock.json` は管理している。`lazy.lua` には、Ubuntu の Neovim が同梱するパーサのフォルダを lazy.nvim が rtp から外してしまうのを直す処理がある
+
+### Vim（`vim/`）
+
+- プラグインは vim-plug。`.gitignore` で `vim/` の中は `.vimrc`、`.ycm_extra_conf.py`、`autoload/`（vim-plug 本体）、`template/` だけを管理する
+- YouCompleteMe は Vim が読み込める Ubuntu の `/usr/bin/python3` でビルドする（pyenv や仮想環境の Python は使わない）
+
+## 書き方
+
+- コメント、スクリプトの出力、コミットメッセージは日本語で書く
+- コミットメッセージは `feat:`、`fix(nvim):`、`refactor:`、`chore:`、`docs:` のような接頭辞の後に日本語で「〜する」と書く。本文には何をなぜ変えたかを書く
+- `list.md` と `task.md` は git 管理外の作業メモ。`list.md` には管理する予定の設定や残っている作業がまとまっている
