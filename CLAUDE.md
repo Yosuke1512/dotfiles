@@ -73,5 +73,5 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 ## 書き方
 
 - コメント、スクリプトの出力、コミットメッセージは日本語で書く
-- コミットメッセージは `feat:`、`fix(nvim):`、`refactor:`、`chore:`、`docs:` のような接頭辞の後に日本語で「〜する」と書く。本文には何をなぜ変えたかを書く
+- コミットメッセージは `feat:`、`fix(nvim):`、`refactor:`、`chore:`、`docs:` のような接頭辞の後に、変更の要約を日本語で書く。本文には何をなぜ変えたかを書く
 - `list.md` と `task.md` は git 管理外の作業メモ。`list.md` には管理する予定の設定や残っている作業がまとまっている
