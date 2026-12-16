@@ -103,7 +103,7 @@ install_apt() {
         # 基本
         build-essential git curl wget unzip zip pkg-config
         # シェル（bin/watch_*.sh が inotify-tools を、.bash_aliases が chafa を使う）
-        bash-completion inotify-tools ripgrep fd-find bat chafa btop htop tree
+        bash-completion inotify-tools ripgrep fd-find bat chafa btop htop tree tmux
         # エディタ（vim-gtk3 はクリップボードと Python 3 に対応した Vim。YouCompleteMe のビルドに cmake と python3-dev を使う）
         vim-gtk3 neovim cmake python3-dev python3-venv luarocks
         # pyenv で Python をビルドするのに使う

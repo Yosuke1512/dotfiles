@@ -31,7 +31,7 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 
 ### リンクとコピーの使い分け
 
-- WSL 側の設定（`bash/`、`vim/`、`nvim/`、`poshthemes/`、`claude/`、`rtk/`）はシンボリックリンクで置く。置き換えた既存のファイルは `~/.dotfiles_backup/<日時>/` に退避する
+- WSL 側の設定（`bash/`、`vim/`、`nvim/`、`poshthemes/`、`tmux/`、`claude/`、`rtk/`）はシンボリックリンクで置く。置き換えた既存のファイルは `~/.dotfiles_backup/<日時>/` に退避する
 - Windows のアプリは WSL のシンボリックリンクを辿れないので、`wezterm/`、`glazewm/`、`ahk/` はコピーする。`link.sh` が最初にコピーし、以降は `.bashrc` から起動した `bin/watch_*.sh` が `inotifywait` で変更を見て Windows 側へコピーする
   - 設定はリポジトリ側で編集する。Windows 側で直接編集しても次の同期で上書きされる
   - WezTerm と GlazeWM の監視は削除を Windows 側に反映しない（エディタが保存時にファイルを一度移すため）。AutoHotKey の監視は削除も反映する
