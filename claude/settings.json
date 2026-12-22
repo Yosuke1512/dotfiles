@@ -19,7 +19,8 @@
   "enabledPlugins": {
     "academic-research-skills@academic-research-skills": true,
     "replica-skill@replica-skill": true,
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true,
+    "rust-analyzer-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "academic-research-skills": {
