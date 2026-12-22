@@ -33,6 +33,9 @@ PNG_DPI = 360                   # 右ペイン用 PNG の解像度
 PREAMBLE = r"""\documentclass[10pt]{article}
 \usepackage{amsmath,amssymb,amsfonts,bm}
 \usepackage[active,tightpage]{preview}
+\usepackage{CJKutf8}  % \text{} の中の日本語を組版する
+\AtBeginDocument{\begin{CJK}{UTF8}{min}}
+\AtEndDocument{\end{CJK}}
 \setlength\PreviewBorder{1pt}
 \pagestyle{empty}
 \begin{document}
