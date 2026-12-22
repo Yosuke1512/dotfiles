@@ -24,10 +24,11 @@ config.automatically_reload_config = true
 config.default_domain = "WSL:Ubuntu-24.04"
 
 -- 新しいタブやウィンドウでも tmux を開く。セッション名を付けないので tmux が番号を振る
--- (起動時の最初のウィンドウは gui-startup で main に入る)
+-- destroy-unattached でタブを閉じたら (どのクライアントも見ていなくなったら) セッションも消す
+-- (起動時の最初のウィンドウは gui-startup で main に入り、main は閉じても残る)
 local wsl_domains = wezterm.default_wsl_domains()
 for _, dom in ipairs(wsl_domains) do
-    dom.default_prog = { "tmux", "new-session" }
+    dom.default_prog = { "tmux", "new-session", ";", "set-option", "destroy-unattached", "on" }
 end
 config.wsl_domains = wsl_domains
 
