@@ -31,7 +31,7 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 
 ### リンクとコピーの使い分け
 
-- WSL 側の設定（`bash/`、`vim/`、`nvim/`、`poshthemes/`、`tmux/`、`claude/`、`rtk/`）はシンボリックリンクで置く。置き換えた既存のファイルは `~/.dotfiles_backup/<日時>/` に退避する
+- WSL 側の設定（`bash/`、`vim/`、`nvim/`、`poshthemes/`、`tmux/`、`claude/`、`rtk/`、`fcitx5/`）はシンボリックリンクで置く。置き換えた既存のファイルは `~/.dotfiles_backup/<日時>/` に退避する
 - Windows のアプリは WSL のシンボリックリンクを辿れないので、`wezterm/`、`glazewm/`、`ahk/` はコピーする。`link.sh` が最初にコピーし、以降は `.bashrc` から起動した `bin/watch_*.sh` が `inotifywait` で変更を見て Windows 側へコピーする
   - 設定はリポジトリ側で編集する。Windows 側で直接編集しても次の同期で上書きされる
   - WezTerm と GlazeWM の監視は削除を Windows 側に反映しない（エディタが保存時にファイルを一度移すため）。AutoHotKey の監視は削除も反映する
@@ -58,6 +58,12 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 - `rtk/pipeline.toml` には API キーの環境変数名だけを書き、キーそのものは書かない
 - `claude/mods/` は自作の mod（関数フックのプラグイン）。フォルダごと `~/.claude/mods` にリンクし、`claude/settings.json` の `env` の `CLAUDE_CODE_PLUGIN_DIRS` に mod のフォルダを `:` 区切りで書いて読み込む。読み込んだ mod はファイルを保存すると読み直される
   - `tex-raster` は返答中の数式を TeX で PNG にし、tmux の別ペインに表示する。ペインはセッションで最初に数式が出たときに自動で開き、`/texview` でも開ける。ペインと表示内容は tmux のウィンドウごとに分かれる。TeX Live（`install.sh --with-tex`）と、仮想環境の numpy と Pillow を使う
+
+### 日本語入力（`fcitx5/`）
+
+- WSLg の Linux アプリには Windows の IME が効かないので、Linux 側の fcitx5 と mozc を使う。`install.sh` が WSL のときに入れる
+- `.bashrc` が WSL で `DISPLAY` があるときに、環境変数（`GTK_IM_MODULE` など）を設定し、fcitx5 を `--disable=wayland` で起動する。WSLg の Weston は IME 用のプロトコルに対応していないため X11 で動かす
+- `fcitx5/` はフォルダごと `~/.config/fcitx5` にリンクする。fcitx5 は終了時に `profile` を書き直し、`fcitx5-configtool` で設定を変えると `config` をすべての項目を書いた形で上書きする
 
 ### Neovim（`nvim/`）
 

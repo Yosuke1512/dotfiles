@@ -20,3 +20,7 @@ vim/*
 
 # Vim の undo ファイル
 *.un~
+
+# fcitx5 が自分で作るキャッシュと状態（設定ではない）
+fcitx5/conf/cached_layouts
+fcitx5/conf/notifications.conf

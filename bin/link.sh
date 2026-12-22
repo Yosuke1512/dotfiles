@@ -74,6 +74,8 @@ link claude/RTK.md ~/.claude/RTK.md
 link claude/mods ~/.claude/mods
 # rtk：Claude Code のフック（claude/settings.json の rtk hook claude）が使う設定
 link rtk ~/.config/rtk
+# fcitx5（WSLg の Linux アプリの日本語入力）。fcitx5 は終了時に profile を書き直すので、フォルダごとリンクする
+link fcitx5 ~/.config/fcitx5
 
 # === Windows（WSL のときだけ）==================================================
 if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then

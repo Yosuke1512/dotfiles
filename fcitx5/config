@@ -1,0 +1,15 @@
+# fcitx5 の全体の設定。書いていない項目は既定値になる
+# fcitx5-configtool で設定を変えると、すべての項目を書いたファイルで上書きされる（このコメントも消える）
+
+# オンとオフの切り替え：Ctrl+Space と 半角/全角（既定のまま）
+[Hotkey/TriggerKeys]
+0=Control+space
+1=Zenkaku_Hankaku
+2=Hangul
+
+# 変換キーでオン、無変換キーでオフ（半角/全角を Windows の IME に取られたときにも使える）
+[Hotkey/ActivateKeys]
+0=Henkan
+
+[Hotkey/DeactivateKeys]
+0=Muhenkan

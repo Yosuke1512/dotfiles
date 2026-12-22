@@ -113,8 +113,9 @@ install_apt() {
         openjdk-21-jdk maven golang
     )
     # WSL：vimtex が PDF を Windows のビューアで開くのに wslview を使う
+    # WSLg の Linux アプリには Windows の IME が効かないので、日本語入力に fcitx5 と mozc を使う（.bashrc が起動する）
     if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
-        pkgs+=(wslu)
+        pkgs+=(wslu fcitx5 fcitx5-mozc fcitx5-frontend-all fcitx5-config-qt)
     fi
     # TeX Live：vimtex は latexmk と LuaLaTeX でコンパイルする
     if ((WITH_TEX)); then
