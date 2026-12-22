@@ -60,7 +60,19 @@ function typeset($: EngineInterface, config: Config, formulas: string[], maxColu
   return Promise.all(formulas.map(tex => config.cache.get(keyOf(tex))!))
 }
 
-// 右ペイン（texview.py）が表示する PNG と latest.json を書き出す
+// 表示する式の一覧のファイル名。tmux のウィンドウごとに分ける（PNG は共有する）。
+// ウィンドウの番号は tmux を起動し直すと振り直されるので、サーバーの pid も付ける
+async function manifestName($: EngineInterface) {
+  const own = await $.env.get('TMUX_PANE')
+  const shown = own
+    ? await $.process.run(['tmux', 'display-message', '-p', '-t', own, '#{pid}-#{window_id}'])
+    : undefined
+  const id = shown?.exitCode === 0 ? shown.stdout.trim() : ''
+
+  return id ? `latest-${id}.json` : 'latest.json'
+}
+
+// 右ペイン（texview.py）が表示する PNG と式の一覧を書き出す
 async function publish($: EngineInterface, config: Config) {
   const formulas = latestFormulas(await $.session.messages())
 
@@ -69,7 +81,7 @@ async function publish($: EngineInterface, config: Config) {
   }
 
   const { exitCode, stderr } = await $.process.run([await pythonOf($, config), `${$.plugin.root}/bin/texcells.py`], {
-    stdin: JSON.stringify({ ...config.style, output: 'png', formulas }),
+    stdin: JSON.stringify({ ...config.style, output: 'png', formulas, manifest: await manifestName($) }),
     timeoutMs: 60_000,
   })
 
@@ -80,19 +92,19 @@ async function publish($: EngineInterface, config: Config) {
 
 type Opened = { status: 'opened' | 'existing' | 'outside' | 'failed'; text: string }
 
-// texview.py を、tmux で Claude の右隣にあるペインの上側（無ければ Claude の下）に開く。
+// texview.py を、ウィンドウごとに1つ、tmux で Claude の右隣にあるペインの上側（無ければ Claude の下）に開く。
 // 自動で開くときは別のペインやウィンドウにフォーカスがあることもあるので、Claude 自身のペインを基準にする
 async function openViewer($: EngineInterface, config: Config): Promise<Opened> {
-  const command = `'${await pythonOf($, config)}' '${$.plugin.root}/bin/texview.py'`
+  const command = `'${await pythonOf($, config)}' '${$.plugin.root}/bin/texview.py' --manifest '${await manifestName($)}'`
   const own = await $.env.get('TMUX_PANE')
-  const panes = own ? await $.process.run(['tmux', 'list-panes', '-a', '-F', '#{pane_start_command}']) : undefined
+  const panes = own ? await $.process.run(['tmux', 'list-panes', '-t', own, '-F', '#{pane_start_command}']) : undefined
 
   if (!own || panes?.exitCode !== 0) {
     return { status: 'outside', text: `tmux の中ではないので、別の端末で起動してください: ${command}` }
   }
 
   if (panes.stdout.includes('texview.py')) {
-    return { status: 'existing', text: '数式の表示用ペインはもう開いています（そのペインで q を押すと閉じます）' }
+    return { status: 'existing', text: '数式の表示用ペインはこのウィンドウにもう開いています（そのペインで q を押すと閉じます）' }
   }
 
   const layout = await $.process.run([
@@ -158,6 +170,7 @@ export const register: Register = (on, options) => {
 
     on('command.run', { command: 'texview' }, async $ => {
       shouldAutoOpen = false
+      await publish($, config)
 
       return { text: (await openViewer($, config)).text }
     })

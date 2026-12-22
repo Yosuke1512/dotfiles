@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """TeX の数式を組版し、ターミナルの文字セル（ブロック文字＋24bit色）か PNG にする。
 
-"output": "png" のときは、式ごとの PNG と latest.json を "dir" に書き出す（texview.py が表示する）。
+"output": "png" のときは、式ごとの PNG と式の一覧（"manifest"、
+既定は latest.json）を "dir" に書き出す（texview.py が表示する）。
 
 stdin:  {"formulas": [...], "maxColumns": 100, "scale": 1.0, "mode": "transparent"|"card",
          "ink": "#cdd6f4", "bg": "#1e1e2e", "cacheDir": "..."}
@@ -210,7 +211,7 @@ def typeset_all(bodies, dpi):
 
 
 def write_pngs(req):
-    """右ペインの表示用に式ごとの PNG を書き出し、latest.json を差し替える。"""
+    """右ペインの表示用に式ごとの PNG を書き出し、式の一覧を差し替える。"""
     formulas = req["formulas"]
     mode = req.get("mode", "transparent")
     ink, bg = hex_rgb(req.get("ink", "#cdd6f4")), hex_rgb(req.get("bg", "#1e1e2e"))
@@ -248,7 +249,7 @@ def write_pngs(req):
             entries.append({"tex": f, "png": p, "width": w, "height": h})
 
     manifest = json.dumps({"dpi": PNG_DPI, "formulas": entries}, ensure_ascii=False)
-    latest = os.path.join(out_dir, "latest.json")
+    latest = os.path.join(out_dir, req.get("manifest") or "latest.json")
     try:
         with open(latest) as fh:
             unchanged = fh.read() == manifest

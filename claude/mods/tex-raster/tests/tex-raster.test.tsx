@@ -121,6 +121,7 @@ for (const isInteractive of [true, false]) {
   test(`pane: ${isInteractive ? 'opens once, beside Claude, at the first formula' : 'never opens under claude -p'}`, async ($, on) => {
     let reply = 'no math'
     const splits: string[][] = []
+    const manifests: string[] = []
 
     on('env.get', (_, e) => ({ value: e.name === 'TMUX_PANE' ? '%0' : '/home/someone' }))
     on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -137,7 +138,16 @@ for (const isInteractive of [true, false]) {
       if (e.argv[1] === 'split-window') {
         splits.push([...e.argv])
       }
-      const stdout = e.argv.includes('-t') && e.argv[1] === 'list-panes' ? '%0 0 99 0 59\n%1 101 199 0 59\n' : ''
+      if (e.argv[1]?.endsWith('texcells.py')) {
+        manifests.push((JSON.parse(e.init?.stdin ?? '{}') as { manifest: string }).manifest)
+      }
+      // 別のウィンドウ（-a や -t なし）には、いつも表示用ペインがある
+      const stdout =
+        e.argv[1] === 'display-message' ? '123-@4\n'
+        : e.argv[1] !== 'list-panes' ? ''
+        : !e.argv.includes('-t') || e.argv.includes('-a') ? 'python texview.py\n'
+        : e.argv.at(-1) === '#{pane_start_command}' ? '\n'
+        : '%0 0 99 0 59\n%1 101 199 0 59\n'
 
       return { value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
     })
@@ -157,6 +167,9 @@ for (const isInteractive of [true, false]) {
 
     if (isInteractive) {
       expect(splits[0]?.includes('%1')).toBe(true)
+      // 書き出す側と表示する側が、同じウィンドウ用のファイルを使う
+      expect(new Set(manifests)).toEqual(new Set(['latest-123-@4.json']))
+      expect(splits[0]?.at(-1)?.includes("--manifest 'latest-123-@4.json'")).toBe(true)
     }
   })
 }

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""texcells.py が書き出した latest.json を見張り、数式の PNG を端末に画像として描く。
+"""texcells.py が書き出した式の一覧（latest*.json）を見張り、数式の PNG を端末に画像として描く。
 
 tmux のペインで動かす前提。画像は iTerm2 のインライン画像（WezTerm が対応）で送り、
 tmux の中では passthrough で包む（このペインだけ allow-passthrough を on にする）。
 
-  texview.py [--dir DIR] [--row-pt PT]
+  texview.py [--dir DIR] [--manifest NAME] [--row-pt PT]
   キー: r 描き直し / q 終了
 """
 import argparse
@@ -130,17 +130,31 @@ def draw(manifest_path, row_pt):
     sys.stdout.flush()
 
 
+def mtime_of(path):
+    try:
+        return os.stat(path).st_mtime_ns
+    except OSError:
+        return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=os.path.expanduser("~/.cache/claude-tex-raster/pane"))
+    ap.add_argument("--manifest", default="latest.json", help="--dir の中の、式の一覧のファイル名")
     ap.add_argument("--row-pt", type=float, default=6.0, help="1行を何ポイントとみなすか（小さいほど大きく描く）")
     args = ap.parse_args()
-    manifest_path = os.path.join(args.dir, "latest.json")
+    manifest_path = os.path.join(args.dir, args.manifest)
+    redraw_path = os.path.join(args.dir, "redraw")
 
     if os.environ.get("TMUX"):
         target = ["-t", os.environ["TMUX_PANE"]] if os.environ.get("TMUX_PANE") else []
         subprocess.run(["tmux", "set", "-p", *target, "allow-passthrough", "on"], check=False)
         subprocess.run(["tmux", "select-pane", *target, "-T", "TeX"], check=False)
+        # tmux set は全端末の画面を描き直させ、他のウィンドウに出ている画像も消してしまう。
+        # このファイルの時刻を変えて、他の texview.py にも描き直させる
+        os.makedirs(args.dir, exist_ok=True)
+        with open(redraw_path, "w"):
+            os.utime(redraw_path)
 
     fd = sys.stdin.fileno()
     saved = termios.tcgetattr(fd)
@@ -152,10 +166,7 @@ def main():
     last_mtime = None
     try:
         while True:
-            try:
-                mtime = os.stat(manifest_path).st_mtime_ns
-            except OSError:
-                mtime = 0
+            mtime = mtime_of(manifest_path), mtime_of(redraw_path)
             if resized[0] or mtime != last_mtime:
                 resized[0] = False
                 last_mtime = mtime
