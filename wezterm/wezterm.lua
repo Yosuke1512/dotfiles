@@ -3,7 +3,13 @@ local keybinds = require "keybinds"
 
 wezterm.on("gui-startup", function(cmd)
     local mux = wezterm.mux
-    local tab, pane, window = mux.spawn_window(cmd or {})
+    -- 起動時の最初のウィンドウでは tmux の main セッションに入る (あれば接続し直す)
+    -- `wezterm start -- <cmd>` でコマンドを渡したときはそちらを優先する
+    cmd = cmd or {}
+    if not cmd.args then
+        cmd.args = { "tmux", "new-session", "-A", "-s", "main" }
+    end
+    local tab, pane, window = mux.spawn_window(cmd)
     local gui_window = window:gui_window()
     gui_window:set_inner_size(1400, 900)
     gui_window:set_position(100, 100)
