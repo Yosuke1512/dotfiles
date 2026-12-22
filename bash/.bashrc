@@ -121,6 +121,19 @@ export PATH="$PATH:$HOME/go/bin"
 # === zoxide ===================================================================
 # ==============================================================================
 export PATH="$HOME/.local/bin:$PATH"
+# cdi の fzf を vim 風に操作する：j/k で上下、/ で絞り込み入力、Esc か空欄での Backspace で j/k に戻る（そこで Esc か q を押すと中止）、Enter で移動
+# _ZO_FZF_OPTS を設定すると zoxide の既定のオプションは使われなくなるので、既定の分も書いておく
+export _ZO_FZF_OPTS="
+    --exact --no-sort --cycle --keep-right --border=sharp --height=45%
+    --info=inline --layout=reverse --tabstop=1 --exit-0
+    --preview='command -p ls -Cp --color=always --group-directories-first {2..}'
+    --preview-window=down,30%,sharp
+    --no-input
+    --bind=ctrl-z:ignore,btab:up,tab:down
+    --bind='j:down,k:up,q:abort,/:show-input+unbind(j,k,q,/)'
+    --bind='backward-eof:hide-input+rebind(j,k,q,/)'
+    --bind='esc:transform:[ \"\$FZF_INPUT_STATE\" = enabled ] && echo \"hide-input+rebind(j,k,q,/)\" || echo abort'
+"
 eval "$(zoxide init bash --cmd cd)"
 
 
