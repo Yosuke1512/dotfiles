@@ -1,0 +1,61 @@
+{
+  "name": "tex-raster",
+  "version": "0.2.0",
+  "description": "Claude の返答中の display math（$$…$$, \\[…\\], ```math）を TeX で組版し、tmux の別ペインに画像で、または返答の中にブロック文字で描く",
+  "author": {
+    "name": "yosuke"
+  },
+  "userConfig": {
+    "display": {
+      "type": "string",
+      "title": "表示先",
+      "description": "pane: tmux の別ペインに本物の画像で表示（/texview で開く） / inline: 返答の中にブロック文字で描く / both: 両方",
+      "default": "pane",
+      "options": [
+        "pane",
+        "inline",
+        "both"
+      ]
+    },
+    "scale": {
+      "type": "number",
+      "title": "数式の大きさ",
+      "description": "1.0 で 10pt の文字がおよそ2行。大きいほど読みやすく、行数を使う",
+      "default": 2.5
+    },
+    "mode": {
+      "type": "string",
+      "title": "背景",
+      "description": "transparent: 端末の背景をそのまま使う / card: 背景色つきのカードとして描く",
+      "default": "transparent",
+      "options": [
+        "transparent",
+        "card"
+      ]
+    },
+    "ink": {
+      "type": "string",
+      "title": "文字色",
+      "description": "数式の色（#RRGGBB）",
+      "default": "#cdd6f4"
+    },
+    "background": {
+      "type": "string",
+      "title": "背景色",
+      "description": "card の背景色、transparent では中間色を混ぜる基準の色（#RRGGBB）",
+      "default": "#1e1e2e"
+    },
+    "python": {
+      "type": "string",
+      "title": "Python",
+      "description": "numpy と Pillow が入った python の実行ファイル（~ から書ける）",
+      "default": "~/.local/bin/myenv/bin/python3"
+    },
+    "promptHint": {
+      "type": "boolean",
+      "title": "モデルへの案内",
+      "description": "数式は $$…$$ で書くよう、システムプロンプトでモデルに伝える",
+      "default": true
+    }
+  }
+}
