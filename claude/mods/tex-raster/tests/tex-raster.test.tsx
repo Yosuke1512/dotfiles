@@ -1,6 +1,7 @@
+import type { SessionMessage } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
-import { latestFormulas, splitMath } from '../hooks/split'
+import { currentFormulas, latestFormulas, rightPaneOf, splitMath } from '../hooks/split'
 
 test('splits display math out of prose, leaving code alone', () => {
   const text = [
@@ -47,6 +48,24 @@ test('the pane shows the formulas of the latest turn that has any', () => {
 
   expect(latestFormulas(messages)).toEqual(['b', 'c', 'd'])
   expect(latestFormulas(messages.slice(0, 2))).toEqual(['a'])
+})
+
+test('only formulas of the current turn count for opening the pane', () => {
+  const old = [
+    { role: 'user' as const, text: 'q' },
+    { role: 'assistant' as const, text: '$$a$$' },
+    { role: 'user' as const, text: 'thanks' },
+  ]
+
+  expect(currentFormulas([...old, { role: 'assistant' as const, text: 'no math' }])).toEqual([])
+  expect(currentFormulas([...old, { role: 'assistant' as const, text: '$$b$$' }])).toEqual(['b'])
+})
+
+test('finds the pane to the right of Claude, whichever pane has the focus', () => {
+  const layout = '%0 0 99 0 59\n%1 101 199 0 29\n%2 101 199 31 59\n'
+
+  expect(rightPaneOf(layout, '%0')).toBe('%1')
+  expect(rightPaneOf(layout, '%2')).toBeUndefined()
 })
 
 // 2セル: [█, #cdd6f4, 既定色], [空白, 既定色, 既定色]
@@ -97,3 +116,47 @@ test('inline: draws each formula as a Raster between the engine-drawn prose', { 
   expect(await ui.find({ type: 'Text', text: /Undefined control sequence/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: 'after' })).toBeDefined()
 })
+
+for (const isInteractive of [true, false]) {
+  test(`pane: ${isInteractive ? 'opens once, beside Claude, at the first formula' : 'never opens under claude -p'}`, async ($, on) => {
+    let reply = 'no math'
+    const splits: string[][] = []
+
+    on('env.get', (_, e) => ({ value: e.name === 'TMUX_PANE' ? '%0' : '/home/someone' }))
+    on('session.start', (_, e) => ({ cwd: e.cwd }))
+    on('command.register', () => ({ value: { command: 'texview' } }))
+    on('turn.complete', (_, e) => ({ text: e.answer }))
+    on('ui.toast', () => ({ value: undefined }))
+    on('session.messages', () => ({
+      value: [
+        { role: 'user' as const, text: 'q' },
+        { role: 'assistant' as const, text: reply },
+      ] as SessionMessage[],
+    }))
+    on('process.run', (_, e) => {
+      if (e.argv[1] === 'split-window') {
+        splits.push([...e.argv])
+      }
+      const stdout = e.argv.includes('-t') && e.argv[1] === 'list-panes' ? '%0 0 99 0 59\n%1 101 199 0 59\n' : ''
+
+      return { value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+    })
+
+    const finish = () =>
+      $.turn.complete({ answer: reply, durationMs: 1, isAborted: false, turnId: 't', reason: 'answer' })
+
+    await $.session.start({ cwd: '/', surface: isInteractive ? 'terminal' : null, isInteractive })
+    await finish()
+    expect(splits.length).toBe(0)
+
+    reply = '$$x$$'
+    await finish()
+    // list-panes には texview.py が出ないので、2回目は「q で閉じた後」にあたる
+    await finish()
+    expect(splits.length).toBe(isInteractive ? 1 : 0)
+
+    if (isInteractive) {
+      expect(splits[0]?.includes('%1')).toBe(true)
+    }
+  })
+}

@@ -57,7 +57,7 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 - `claude/settings.json` の PreToolUse フックで、Bash コマンドを `rtk hook claude` に通す。rtk の設定は `rtk/`（`~/.config/rtk` にフォルダごとリンク）
 - `rtk/pipeline.toml` には API キーの環境変数名だけを書き、キーそのものは書かない
 - `claude/mods/` は自作の mod（関数フックのプラグイン）。フォルダごと `~/.claude/mods` にリンクし、`claude/settings.json` の `env` の `CLAUDE_CODE_PLUGIN_DIRS` に mod のフォルダを `:` 区切りで書いて読み込む。読み込んだ mod はファイルを保存すると読み直される
-  - `tex-raster` は返答中の数式を TeX で PNG にし、tmux の別ペイン（`/texview` で開く）に表示する。TeX Live（`install.sh --with-tex`）と、仮想環境の numpy と Pillow を使う
+  - `tex-raster` は返答中の数式を TeX で PNG にし、tmux の別ペインに表示する。ペインはセッションで最初に数式が出たときに自動で開き、`/texview` でも開ける。TeX Live（`install.sh --with-tex`）と、仮想環境の numpy と Pillow を使う
 
 ### Neovim（`nvim/`）
 

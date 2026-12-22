@@ -1,6 +1,6 @@
 {
   "name": "tex-raster",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Claude の返答中の display math（$$…$$, \\[…\\], ```math）を TeX で組版し、tmux の別ペインに画像で、または返答の中にブロック文字で描く",
   "author": {
     "name": "yosuke"
@@ -16,6 +16,12 @@
         "inline",
         "both"
       ]
+    },
+    "autoOpen": {
+      "type": "boolean",
+      "title": "ペインを自動で開く",
+      "description": "セッションで最初に数式が出たとき、表示用の tmux ペインを自動で開く（q で閉じた後は開き直さない）",
+      "default": true
     },
     "scale": {
       "type": "number",

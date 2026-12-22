@@ -1,6 +1,6 @@
 import type { EngineInterface, Register, RenderElement } from 'claude-code'
 
-import { latestFormulas, splitMath } from './split'
+import { currentFormulas, latestFormulas, rightPaneOf, splitMath } from './split'
 
 type Typeset =
   | { ok: true; columns: number; rows: number; cells: string }
@@ -78,28 +78,33 @@ async function publish($: EngineInterface, config: Config) {
   }
 }
 
-// texview.py を、tmux で Claude の右隣にあるペインの上側（無ければ Claude の下）に開く
-async function openViewer($: EngineInterface, config: Config): Promise<string> {
-  const command = `'${await pythonOf($, config)}' '${$.plugin.root}/bin/texview.py'`
-  const panes = await $.process.run(['tmux', 'list-panes', '-a', '-F', '#{pane_start_command}'])
+type Opened = { status: 'opened' | 'existing' | 'outside' | 'failed'; text: string }
 
-  if (panes.exitCode !== 0) {
-    return `tmux の中ではないので、別の端末で起動してください: ${command}`
+// texview.py を、tmux で Claude の右隣にあるペインの上側（無ければ Claude の下）に開く。
+// 自動で開くときは別のペインやウィンドウにフォーカスがあることもあるので、Claude 自身のペインを基準にする
+async function openViewer($: EngineInterface, config: Config): Promise<Opened> {
+  const command = `'${await pythonOf($, config)}' '${$.plugin.root}/bin/texview.py'`
+  const own = await $.env.get('TMUX_PANE')
+  const panes = own ? await $.process.run(['tmux', 'list-panes', '-a', '-F', '#{pane_start_command}']) : undefined
+
+  if (!own || panes?.exitCode !== 0) {
+    return { status: 'outside', text: `tmux の中ではないので、別の端末で起動してください: ${command}` }
   }
 
   if (panes.stdout.includes('texview.py')) {
-    return '数式の表示用ペインはもう開いています（そのペインで q を押すと閉じます）'
+    return { status: 'existing', text: '数式の表示用ペインはもう開いています（そのペインで q を押すと閉じます）' }
   }
 
-  let opened = await $.process.run(['tmux', 'split-window', '-d', '-v', '-b', '-l', '60%', '-t', '{right-of}', command])
-
-  if (opened.exitCode !== 0) {
-    opened = await $.process.run(['tmux', 'split-window', '-d', '-v', '-l', '35%', command])
-  }
+  const layout = await $.process.run([
+    'tmux', 'list-panes', '-t', own, '-F', '#{pane_id} #{pane_left} #{pane_right} #{pane_top} #{pane_bottom}',
+  ])
+  const right = rightPaneOf(layout.stdout, own)
+  const place = right ? ['-b', '-l', '60%', '-t', right] : ['-l', '35%', '-t', own]
+  const opened = await $.process.run(['tmux', 'split-window', '-d', '-v', ...place, command])
 
   return opened.exitCode === 0
-    ? '数式の表示用ペインを開きました（r で描き直し、q で閉じる）'
-    : `ペインを開けませんでした: ${opened.stderr.trim()}`
+    ? { status: 'opened', text: '数式の表示用ペインを開きました（r で描き直し、q で閉じる）' }
+    : { status: 'failed', text: `ペインを開けませんでした: ${opened.stderr.trim()}` }
 }
 
 export const register: Register = (on, options) => {
@@ -114,6 +119,8 @@ export const register: Register = (on, options) => {
     cache: new Map(),
   }
   const display = String(options.display)
+  // 自動で開くのはセッションで1回だけ（q で閉じた後に開き直さない）。claude -p では開かない
+  let shouldAutoOpen = false
 
   if (options.promptHint) {
     on('prompt.compose', async ($, e, next) => {
@@ -126,6 +133,7 @@ export const register: Register = (on, options) => {
   if (display !== 'inline') {
     on('session.start', async ($, e, next) => {
       await $.command.register({ name: 'texview', description: '数式を画像で表示する tmux ペインを開く' })
+      shouldAutoOpen = e.isInteractive && options.autoOpen === true
       await publish($, config)
 
       return next(e)
@@ -134,12 +142,25 @@ export const register: Register = (on, options) => {
     on('turn.complete', async ($, e, next) => {
       if (e.agentId === undefined) {
         await publish($, config)
+
+        if (shouldAutoOpen && currentFormulas(await $.session.messages()).length > 0) {
+          shouldAutoOpen = false
+          const { status, text } = await openViewer($, config)
+
+          if (status === 'opened' || status === 'failed') {
+            $.ui.toast(`tex-raster: ${text}`)
+          }
+        }
       }
 
       return next(e)
     })
 
-    on('command.run', { command: 'texview' }, async $ => ({ text: await openViewer($, config) }))
+    on('command.run', { command: 'texview' }, async $ => {
+      shouldAutoOpen = false
+
+      return { text: (await openViewer($, config)).text }
+    })
   }
 
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {

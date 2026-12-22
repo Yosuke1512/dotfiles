@@ -107,3 +107,23 @@ export function latestFormulas(messages: readonly Pick<SessionMessage, 'role' | 
 
   return turn
 }
+
+// 今のターン（最後のユーザーの発言より後）の式だけを集める
+export function currentFormulas(messages: Parameters<typeof latestFormulas>[0]): string[] {
+  const start = messages.findLastIndex(m => m.role === 'user' && !m.toolResults?.length)
+
+  return latestFormulas(messages.slice(start + 1))
+}
+
+// tmux list-panes の「id left right top bottom」の各行から、own の右隣（own の上端の行に接するもの）を探す
+export function rightPaneOf(layout: string, own: string): string | undefined {
+  const panes = layout.trim().split('\n').map(line => {
+    const [id = '', ...numbers] = line.split(' ')
+    const [left = 0, right = 0, top = 0, bottom = 0] = numbers.map(Number)
+
+    return { id, left, right, top, bottom }
+  })
+  const me = panes.find(p => p.id === own)
+
+  return me && panes.find(p => p.left === me.right + 2 && p.top <= me.top && me.top <= p.bottom)?.id
+}
