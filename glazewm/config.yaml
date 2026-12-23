@@ -159,7 +159,8 @@ window_rules:
 
   # WSLg（Linux の GUI アプリ。プロセスは msrdc.exe）のウィンドウは floating で管理する
   # GlazeWM が動かした位置は Linux 側に伝わらずマウスの位置がずれるので、bin/watch_wslg.sh が合わせる
-  - commands: ['set-floating']
+  # Wayland の窓は合わせられないので、開いたときに中央へ動かさない
+  - commands: ['set-floating --centered=false']
     match:
       - window_process: { equals: 'msrdc' }
 

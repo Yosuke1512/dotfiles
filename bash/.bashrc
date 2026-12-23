@@ -196,9 +196,12 @@ fi
 # GlazeWM などが WSLg のウィンドウを動かしても Linux 側に伝わらず、マウスの位置がずれるので、
 # Linux 側（X11）の窓を同じ位置に合わせるスクリプトを起動する
 if [[ -n "$WSL_DISTRO_NAME" && -n "$DISPLAY" ]]; then
-    # 合わせられるのは X11 の窓だけなので、GTK と Qt のアプリを Wayland ではなく X11 で動かす
+    # 合わせられるのは X11 の窓だけなので、アプリを Wayland ではなく X11 で動かす
+    # GTK と Qt は変数で指定する。WAYLAND_DISPLAY を消すと、それを見て Wayland を選ぶアプリ
+    # （winit を使うもの、Electron など）も X11 で動く
     export GDK_BACKEND=x11
     export QT_QPA_PLATFORM=xcb
+    unset WAYLAND_DISPLAY
     if ! pgrep -f "watch_wslg.sh" > /dev/null; then
         nohup "$DOTFILES/bin/watch_wslg.sh" > /dev/null 2>&1 &
     fi
