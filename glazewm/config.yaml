@@ -157,12 +157,8 @@ window_rules:
       - window_process: { equals: 'POWERPNT' }
         window_class: { not_regex: 'PPTFrameClass' }
 
-  # WSLg (Linux GUI アプリ) は floating で管理する
-  # WSLg のウィンドウはすべて msrdc.exe (RDP クライアント) のプロセスとして表示される
-  # 管理対象外にしたい場合は 'set-floating' を 'ignore' に戻す
-  - commands: ['set-floating']
-    match:
-      - window_process: { equals: 'msrdc' }
+  # WSLg（Linux の GUI アプリ。プロセスは msrdc.exe）のウィンドウもほかと同じようにタイルする
+  # GlazeWM が動かした位置は Linux 側に伝わらずマウスの位置がずれるので、bin/watch_wslg.sh が合わせる
 
 binding_modes:
   # When enabled, the focused window can be resized via arrow keys or HJKL.

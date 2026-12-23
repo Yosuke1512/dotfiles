@@ -65,6 +65,14 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 - `.bashrc` が WSL で `DISPLAY` があるときに、環境変数（`GTK_IM_MODULE` など）を設定し、fcitx5 を `--disable=wayland` で起動する。WSLg の Weston は IME 用のプロトコルに対応していないため X11 で動かす
 - `fcitx5/` はフォルダごと `~/.config/fcitx5` にリンクする。fcitx5 は終了時に `profile` を書き直し、`fcitx5-configtool` で設定を変えると `config` をすべての項目を書いた形で上書きする
 
+### WSLg のウィンドウの位置合わせ（`bin/watch_wslg.sh`）
+
+- WSLg のウィンドウ（Windows 側は `msrdc.exe` の `RAIL_WINDOW`）を GlazeWM などが動かしても、Linux 側の Weston には伝わらず、マウスの位置がずれる。X11 の窓を動かすと Weston が Windows 側の窓も動かすので、`watch_wslg.sh` が Linux 側の窓を Windows 側の位置に合わせる。GlazeWM は WSLg のウィンドウもタイルする
+- `watch_wslg.py` が `watch_wslg.ps1` を `powershell.exe -EncodedCommand` で起動する（Windows PowerShell 5.1 は BOM のない .ps1 を Shift_JIS として読むため）。PowerShell 側は窓の位置を 0.1 秒ごとに調べて、止まった窓を出力する。Python 側は libX11 を ctypes で呼んで X11 の窓を動かす。新しく入れるものはない
+- 窓の対応はタイトルで取る（Windows 側のタイトルは末尾に ` (<ディストリビューション名>)` が付く）。合わせられるのは X11 の窓だけなので、`.bashrc` で `GDK_BACKEND=x11` と `QT_QPA_PLATFORM=xcb` を設定している
+- X11 の座標は Windows の仮想画面の左上が原点。Windows 側の窓には Weston が描く影（上下左右 32px）が含まれる。ディスプレイのスケールは 100% を前提にしている
+- 大きさを変えてから位置を変える。一度に変えると、モニターをまたぐときに Weston が新しい大きさを Windows 側に伝えないことがある
+
 ### Neovim（`nvim/`）
 
 - `init.lua` → `lua/settings/core/`（オプションとキーマップ）と `lua/settings/lazy.lua`（lazy.nvim）
