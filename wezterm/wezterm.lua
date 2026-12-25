@@ -21,7 +21,6 @@ if wezterm.config_builder then
 end
 
 config.automatically_reload_config = true
-config.default_domain = "WSL:Ubuntu-24.04"
 
 -- 新しいタブやウィンドウでも tmux を開く。セッション名を付けないので tmux が番号を振る
 -- destroy-unattached でタブを閉じたら (どのクライアントも見ていなくなったら) セッションも消す
@@ -31,6 +30,21 @@ for _, dom in ipairs(wsl_domains) do
     dom.default_prog = { "tmux", "new-session", ";", "set-option", "destroy-unattached", "on" }
 end
 config.wsl_domains = wsl_domains
+
+-- PC によってディストリビューション名が違うので、あるものから選ぶ
+-- Ubuntu-24.04 を優先し、なければ名前が Ubuntu で始まる最初のものを使う
+local default_domain
+for _, dom in ipairs(wsl_domains) do
+    if dom.name == "WSL:Ubuntu-24.04" then
+        default_domain = dom.name
+        break
+    elseif not default_domain and dom.name:find("^WSL:Ubuntu") then
+        default_domain = dom.name
+    end
+end
+if default_domain then
+    config.default_domain = default_domain
+end
 
 config.launch_menu = {}
 
