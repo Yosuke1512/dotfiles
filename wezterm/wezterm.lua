@@ -3,13 +3,7 @@ local keybinds = require "keybinds"
 
 wezterm.on("gui-startup", function(cmd)
     local mux = wezterm.mux
-    -- 起動時の最初のウィンドウでは tmux の main セッションに入る (あれば接続し直す)
-    -- `wezterm start -- <cmd>` でコマンドを渡したときはそちらを優先する
-    cmd = cmd or {}
-    if not cmd.args then
-        cmd.args = { "tmux", "new-session", "-A", "-s", "main" }
-    end
-    local tab, pane, window = mux.spawn_window(cmd)
+    local tab, pane, window = mux.spawn_window(cmd or {})
     local gui_window = window:gui_window()
     gui_window:set_inner_size(1400, 900)
     gui_window:set_position(100, 100)
@@ -22,14 +16,7 @@ end
 
 config.automatically_reload_config = true
 
--- 新しいタブやウィンドウでも tmux を開く。セッション名を付けないので tmux が番号を振る
--- destroy-unattached でタブを閉じたら (どのクライアントも見ていなくなったら) セッションも消す
--- (起動時の最初のウィンドウは gui-startup で main に入り、main は閉じても残る)
 local wsl_domains = wezterm.default_wsl_domains()
-for _, dom in ipairs(wsl_domains) do
-    dom.default_prog = { "tmux", "new-session", ";", "set-option", "destroy-unattached", "on" }
-end
-config.wsl_domains = wsl_domains
 
 -- PC によってディストリビューション名が違うので、あるものから選ぶ
 -- Ubuntu-24.04 を優先し、なければ名前が Ubuntu で始まる最初のものを使う
