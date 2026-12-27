@@ -13,6 +13,16 @@
             "command": "rtk hook claude"
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/local_guard.py\"; [ ! -f \"$f\" ] || python3 \"$f\"",
+            "timeout": 20
+          }
+        ]
       }
     ]
   },
