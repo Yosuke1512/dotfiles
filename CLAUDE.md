@@ -64,6 +64,8 @@ git の設定も同じで、`git config --global` や `gh auth setup-git` はリ
 - スキルはすべてプラグインで入れ、`~/.claude/skills/` には置かない。そこにあるのは Claude Code が自動で作る `synced/`（claude.ai から同期されるスキル）と `.trash/` だけにする
   - 他人のプラグインは `claude plugin install <名前>@<マーケットプレース> --scope user` で入れる。`claude/settings.json` の `enabledPlugins` に書き足される（リンクは外れない）
   - 公式（`claude-plugins-official`）以外のマーケットプレースは `extraKnownMarketplaces` にも書く
+  - 他人のリポジトリのスキルを一部だけ入れるとき（プラグインになっていない、またはプラグインだと要らないスキルまで入るとき）は、`claude/marketplace/.claude-plugin/marketplace.json`（マーケットプレース `dotfiles`）に1スキル1プラグインで書く。source は `git-subdir` でスキルのフォルダを指す（`SKILL.md` がルートにあるプラグインは1つのスキルとして読まれる）。書いたら `claude plugin marketplace update dotfiles` の後に `claude plugin install <名前>@dotfiles --scope user` で入れる
+  - `claude/marketplace/` はフォルダごと `~/.claude/marketplace` にリンクする。`extraKnownMarketplaces` の `path` は CLI が `~` を絶対パスに直して書くので、絶対パスのままにしている
 
 ### 日本語入力（`fcitx5/`）
 

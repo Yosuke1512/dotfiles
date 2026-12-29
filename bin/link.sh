@@ -77,6 +77,8 @@ link claude/CLAUDE.md ~/.claude/CLAUDE.md
 link claude/RTK.md ~/.claude/RTK.md
 # 自作のプラグイン（mod とスキル）。claude/settings.json の env の CLAUDE_CODE_PLUGIN_DIRS で中のプラグインを全部読み込む
 link claude/mods ~/.claude/mods
+# 他人のリポジトリのスキルを1つずつ選んで入れるマーケットプレース。claude/settings.json の extraKnownMarketplaces に書く
+link claude/marketplace ~/.claude/marketplace
 # rtk：Claude Code のフック（claude/settings.json の rtk hook claude）が使う設定
 link rtk ~/.config/rtk
 # fcitx5（WSLg の Linux アプリの日本語入力）。fcitx5 は終了時に profile を書き直すので、フォルダごとリンクする

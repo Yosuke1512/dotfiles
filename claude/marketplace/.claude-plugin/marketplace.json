@@ -1,0 +1,38 @@
+{
+  "name": "dotfiles",
+  "owner": {
+    "name": "Yosuke Nakamura"
+  },
+  "metadata": {
+    "description": "他人のリポジトリにあるスキルを1つずつ選んで入れるためのマーケットプレース"
+  },
+  "plugins": [
+    {
+      "name": "baseline-ui",
+      "description": "UI の余白、階層、文字組みなどを整える（ibelick/skills）",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ibelick/skills.git",
+        "path": "skills/baseline-ui"
+      }
+    },
+    {
+      "name": "fixing-accessibility",
+      "description": "HTML のアクセシビリティの問題を調べて直す（ibelick/skills）",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ibelick/skills.git",
+        "path": "skills/fixing-accessibility"
+      }
+    },
+    {
+      "name": "web-design-guidelines",
+      "description": "UI のコードを Web Interface Guidelines に照らして確認する（vercel-labs/agent-skills）",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/vercel-labs/agent-skills.git",
+        "path": "skills/web-design-guidelines"
+      }
+    }
+  ]
+}
