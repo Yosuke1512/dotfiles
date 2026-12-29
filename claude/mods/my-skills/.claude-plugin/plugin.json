@@ -1,0 +1,8 @@
+{
+  "name": "my-skills",
+  "version": "0.1.0",
+  "description": "自作のスキル。skills/<名前>/SKILL.md に1スキル1フォルダで置き、/my-skills:<名前> で呼ぶ",
+  "author": {
+    "name": "yosuke"
+  }
+}

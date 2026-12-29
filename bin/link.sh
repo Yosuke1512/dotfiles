@@ -70,7 +70,7 @@ link tmux/.tmux.conf ~/.tmux.conf
 link claude/settings.json ~/.claude/settings.json
 link claude/CLAUDE.md ~/.claude/CLAUDE.md
 link claude/RTK.md ~/.claude/RTK.md
-# 自作の mod（関数フックのプラグイン）。claude/settings.json の env の CLAUDE_CODE_PLUGIN_DIRS で読み込む
+# 自作のプラグイン（mod とスキル）。claude/settings.json の env の CLAUDE_CODE_PLUGIN_DIRS で中のプラグインを全部読み込む
 link claude/mods ~/.claude/mods
 # rtk：Claude Code のフック（claude/settings.json の rtk hook claude）が使う設定
 link rtk ~/.config/rtk

@@ -56,8 +56,12 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 
 - `claude/settings.json` の PreToolUse フックで、Bash コマンドを `rtk hook claude` に通す。rtk の設定は `rtk/`（`~/.config/rtk` にフォルダごとリンク）
 - `rtk/pipeline.toml` には API キーの環境変数名だけを書き、キーそのものは書かない
-- `claude/mods/` は自作の mod（関数フックのプラグイン）。フォルダごと `~/.claude/mods` にリンクし、`claude/settings.json` の `env` の `CLAUDE_CODE_PLUGIN_DIRS` に mod のフォルダを `:` 区切りで書いて読み込む。読み込んだ mod はファイルを保存すると読み直される
+- `claude/mods/` は自作のプラグイン（mod とスキル）。フォルダごと `~/.claude/mods` にリンクし、`claude/settings.json` の `env` の `CLAUDE_CODE_PLUGIN_DIRS` に `~/.claude/mods` を書いて、中のプラグインを全部読み込む。プラグインを足すときはフォルダを作るだけでよく、次のセッションから読み込まれる。読み込んだ mod はファイルを保存すると読み直される
   - `tex-raster` は返答中の数式を TeX で PNG にし、tmux の別ペインに表示する。ペインはセッションで最初に数式が出たときに自動で開き、`/texview` でも開ける。ペインと表示内容は tmux のウィンドウごとに分かれる。TeX Live（`install.sh --with-tex`）と、仮想環境の numpy と Pillow を使う
+  - `my-skills` は自作のスキルをまとめるプラグイン。`skills/<名前>/SKILL.md` に1スキル1フォルダで置き、`/my-skills:<名前>` で呼ぶ
+- スキルはすべてプラグインで入れ、`~/.claude/skills/` には置かない。そこにあるのは Claude Code が自動で作る `synced/`（claude.ai から同期されるスキル）と `.trash/` だけにする
+  - 他人のプラグインは `claude plugin install <名前>@<マーケットプレース> --scope user` で入れる。`claude/settings.json` の `enabledPlugins` に書き足される（リンクは外れない）
+  - 公式（`claude-plugins-official`）以外のマーケットプレースは `extraKnownMarketplaces` にも書く
 
 ### 日本語入力（`fcitx5/`）
 

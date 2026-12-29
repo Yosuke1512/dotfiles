@@ -1,6 +1,6 @@
 {
   "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/tex-raster"
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods"
   },
   "model": "opus",
   "hooks": {
@@ -30,7 +30,8 @@
     "academic-research-skills@academic-research-skills": true,
     "replica-skill@replica-skill": true,
     "typescript-lsp@claude-plugins-official": true,
-    "rust-analyzer-lsp@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "academic-research-skills": {
