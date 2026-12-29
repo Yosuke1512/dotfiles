@@ -31,7 +31,7 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 
 ### リンクとコピーの使い分け
 
-- WSL 側の設定（`bash/`、`vim/`、`nvim/`、`poshthemes/`、`tmux/`、`claude/`、`rtk/`、`fcitx5/`）はシンボリックリンクで置く。置き換えた既存のファイルは `~/.dotfiles_backup/<日時>/` に退避する
+- WSL 側の設定（`bash/`、`vim/`、`nvim/`、`poshthemes/`、`tmux/`、`git/`、`claude/`、`rtk/`、`fcitx5/`）はシンボリックリンクで置く。置き換えた既存のファイルは `~/.dotfiles_backup/<日時>/` に退避する
 - Windows のアプリは WSL のシンボリックリンクを辿れないので、`wezterm/`、`glazewm/`、`ahk/` はコピーする。`link.sh` が最初にコピーし、以降は `.bashrc` から起動した `bin/watch_*.sh` が `inotifywait` で変更を見て Windows 側へコピーする
   - 設定はリポジトリ側で編集する。Windows 側で直接編集しても次の同期で上書きされる
   - WezTerm と GlazeWM の監視は削除を Windows 側に反映しない（エディタが保存時にファイルを一度移すため）。AutoHotKey の監視は削除も反映する
@@ -51,6 +51,8 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 - nvm はインストールスクリプトを使わず、git clone で入れる
 - `rtk init -g` は実行しない（それが書き換える `~/.claude/` の `settings.json`、`CLAUDE.md`、`RTK.md` は `claude/` で管理している）
 - 実行の前後で `git status` を比べ、リポジトリが変わっていたら知らせる
+
+git の設定も同じで、`git config --global` や `gh auth setup-git` はリンクを辿って `git/.gitconfig` を書き換える。リポジトリは公開しているので、名前とメールアドレス、マシン固有の値（`credential.helper` など）は `git config --file ~/.gitconfig.local` で `~/.gitconfig.local`（git 管理外）に書く。`git/.gitconfig` が最後に読み込むので、同じ項目はこちらが優先される。
 
 ### Claude Code と rtk
 

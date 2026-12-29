@@ -65,6 +65,11 @@ link vim/.ycm_extra_conf.py ~/.ycm_extra_conf.py
 link nvim ~/.config/nvim
 link poshthemes ~/.poshthemes
 link tmux/.tmux.conf ~/.tmux.conf
+# git：名前とメールアドレスは ~/.gitconfig.local（git 管理外）に書き、git/.gitconfig から読み込む
+link git/.gitconfig ~/.gitconfig
+if [[ ! -f ~/.gitconfig.local ]]; then
+    echo "注意:     ~/.gitconfig.local がない。git config --file ~/.gitconfig.local user.name '<名前>' と user.email で書く" >&2
+fi
 # Claude Code：~/.claude には認証情報や履歴もあるので、設定ファイルだけをリンクする
 # リポジトリでは .claude/ に置くと、ここで Claude Code を使ったときにプロジェクトの設定としても読まれるので claude/ に置く
 link claude/settings.json ~/.claude/settings.json

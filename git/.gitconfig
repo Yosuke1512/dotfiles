@@ -1,0 +1,10 @@
+# どのマシンでも使う git の設定（bin/link.sh が ~/.gitconfig にリンクする）
+# 名前とメールアドレス、マシンごとに違う設定は ~/.gitconfig.local（git 管理外）に書く
+# git config --global で書き込むとこのファイルが書き換わるので、マシン固有の値は git config --file ~/.gitconfig.local で書く
+
+[alias]
+	backup = "!f() { git add -A && git commit -m \"Backup at $(date \"+%Y-%m-%d %H:%M:%S\")\" \"$@\"; }; f"
+
+# 最後に読み込み、ここまでの設定をマシンごとに上書きできるようにする。ファイルがなければ何もしない
+[include]
+	path = ~/.gitconfig.local
