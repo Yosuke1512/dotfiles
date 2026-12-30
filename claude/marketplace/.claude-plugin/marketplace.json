@@ -26,6 +26,33 @@
       }
     },
     {
+      "name": "fixing-motion-performance",
+      "description": "アニメーションのカクつきや重さの原因を調べて直す（ibelick/skills）",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ibelick/skills.git",
+        "path": "skills/fixing-motion-performance"
+      }
+    },
+    {
+      "name": "composition-patterns",
+      "description": "React のコンポーネントを組み合わせて作るパターン（vercel-labs/agent-skills）",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/vercel-labs/agent-skills.git",
+        "path": "skills/composition-patterns"
+      }
+    },
+    {
+      "name": "react-best-practices",
+      "description": "React と Next.js の性能を上げるための指針（vercel-labs/agent-skills）",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/vercel-labs/agent-skills.git",
+        "path": "skills/react-best-practices"
+      }
+    },
+    {
       "name": "web-design-guidelines",
       "description": "UI のコードを Web Interface Guidelines に照らして確認する（vercel-labs/agent-skills）",
       "source": {
