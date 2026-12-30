@@ -75,6 +75,7 @@ fi
 link claude/settings.json ~/.claude/settings.json
 link claude/CLAUDE.md ~/.claude/CLAUDE.md
 link claude/RTK.md ~/.claude/RTK.md
+link claude/keybindings.json ~/.claude/keybindings.json
 # 自作のプラグイン（mod とスキル）。claude/settings.json の env の CLAUDE_CODE_PLUGIN_DIRS で中のプラグインを全部読み込む
 link claude/mods ~/.claude/mods
 # 他人のリポジトリのスキルを1つずつ選んで入れるマーケットプレース。claude/settings.json の extraKnownMarketplaces に書く
