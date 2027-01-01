@@ -1,0 +1,4 @@
+#!/bin/bash
+# Windows 版 Obsidian の CLI（Obsidian.com）を WSL から obsidian で呼べるようにする
+# bin/link.sh が WSL のときに ~/.local/bin/obsidian へリンクする。エイリアスと違い、スクリプトや Claude Code からも呼べる
+exec Obsidian.com "$@"

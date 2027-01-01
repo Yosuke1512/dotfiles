@@ -26,6 +26,7 @@ nvim --headless '+Lazy! restore' +qa   # Neovim のプラグインを nvim/lazy-
 - アプリごとのフォルダをリポジトリのルートに置く。フォルダ名にドットを付けない
 - 特に `.claude/` は使わない。ここで Claude Code を使うとプロジェクトの設定として読まれてしまうので、Claude Code のユーザー設定は `claude/` に置く。`claude/CLAUDE.md` はユーザー全体の指示（`~/.claude/CLAUDE.md` のリンク元）で、このリポジトリ用の指示ではない
 - スクリプト（`*.sh`）はアプリのフォルダに入れず、すべて `bin/` に置く
+- PATH から呼ぶ自作のコマンドも拡張子なしで `bin/` に置き、`link.sh` で `~/.local/bin/` にリンクする（例: `bin/obsidian` は Windows 版 Obsidian の CLI `Obsidian.com` を呼ぶ。WSL のときだけリンクする）
 - ホームのどこに置くかは `bin/link.sh` に1行ずつ書く。新しい設定を追加したら、フォルダを作って `link.sh` に1行足す
 - マシン固有のリンクは `bin/link.local.sh`（git 管理外）に書く。`link.sh` が読み込み、中で `link` と `copy` が使える
 

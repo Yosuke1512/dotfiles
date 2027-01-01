@@ -87,6 +87,9 @@ link fcitx5 ~/.config/fcitx5
 
 # === Windows（WSL のときだけ）==================================================
 if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
+    # Windows 版 Obsidian の CLI（Obsidian.com）を呼ぶコマンド
+    link bin/obsidian ~/.local/bin/obsidian
+
     # ユーザー名を直接書かず、Windows から取得する
     WIN_HOME="$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r' || true)"
     if [[ -n "$WIN_HOME" ]]; then
