@@ -88,6 +88,7 @@ git の設定も同じで、`git config --global` や `gh auth setup-git` はリ
 - プラグインは `lua/settings/plugins/` に1プラグイン1ファイルで置く。`{ import = "settings.plugins" }` で全部読み込まれるので、ファイルを足すだけでよい
 - LSP を追加するときは、`lua/settings/plugins/lsp.lua` の `servers` と `ensure_installed` の2か所に名前を足し、`lua/settings/plugins/lsp/<名前>.lua` に `vim.lsp.config(...)` で設定を書く。LSP 本体は mason が Neovim を初めて開いたときに入れる
 - Neovim は PPA（unstable）の新しいものを前提にしている（`vim.lsp.config` などを使う）
+- クリップボードは、WSL では `win32yank.exe`（`install.sh` が `/usr/local/bin` に入れる）を `lua/settings/core/options.lua` で指定して使う。WSL でないときは Neovim が選ぶ `xclip`（X11）か `wl-clipboard`（Wayland）を使う
 - `lazy-lock.json` は管理している。`lazy.lua` には、Ubuntu の Neovim が同梱するパーサのフォルダを lazy.nvim が rtp から外してしまうのを直す処理がある
 
 ### Vim（`vim/`）

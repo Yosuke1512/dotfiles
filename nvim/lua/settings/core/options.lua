@@ -17,18 +17,12 @@ vim.opt.autoindent = true   -- 自動インデント
 vim.opt.wrap = true                     -- 長い行を画面端で折り返す
 vim.opt.breakindent = true              -- 折り返し時, インデントを保持
 vim.opt.breakindentopt = { shift = 2 }  -- 折り返し時のインデント幅
--- vim.g.clipboard = {
---     name = "clip",
---     copy = {
---         ["+"] = "clip.exe",
---         ["*"] = "clip.exe",
---     },
---     paste = {
---         ["+"] = "powershell.exe -command Get-Clipboard",
---         ["*"] = "powershell.exe -command Get-Clipboard",
---     },
---     cache_enabled = 0,
--- }
+-- WSL では Windows のクリップボードを win32yank.exe（bin/install.sh が入れる）で直接使う。
+-- WSLg があると DISPLAY が設定されるので、xclip などが入っていると Neovim はそちらを選んでしまう
+-- WSL でないときは Neovim が自分で選ぶ（X11 は xclip、Wayland は wl-clipboard。bin/install.sh が入れる）
+if vim.fn.has("wsl") == 1 then
+    vim.g.clipboard = "win32yank"
+end
 vim.opt.clipboard = "unnamedplus"   -- クリップボードと + レジスタ共有
 
 vim.opt.mouse = "a";        -- Enable mouse mode

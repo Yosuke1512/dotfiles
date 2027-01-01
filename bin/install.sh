@@ -116,6 +116,10 @@ install_apt() {
     # WSLg の Linux アプリには Windows の IME が効かないので、日本語入力に fcitx5 と mozc を使う（.bashrc が起動する）
     if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
         pkgs+=(wslu fcitx5 fcitx5-mozc fcitx5-frontend-all fcitx5-config-qt)
+    else
+        # WSL でないとき：Neovim がクリップボードを使うのに、X11 では xclip、Wayland では wl-clipboard を使う
+        # （WSL では win32yank.exe を使う。install_win32yank で入れる）
+        pkgs+=(xclip wl-clipboard)
     fi
     # TeX Live：vimtex は latexmk と LuaLaTeX でコンパイルする
     if ((WITH_TEX)); then
@@ -167,6 +171,23 @@ install_oh_my_posh() {
     sudo install -m 0755 "$tmp" /usr/local/bin/oh-my-posh
     rm -f "$tmp"
     echo "入れた:   /usr/local/bin/oh-my-posh"
+}
+
+# WSL の Neovim がクリップボードに使う（nvim/lua/settings/core/options.lua で指定している）
+# .bashrc を読まずに起動したときも見つかるように、~/.local/bin ではなく /usr/local/bin に置く
+install_win32yank() {
+    section "win32yank"
+    if has win32yank.exe; then
+        skip "win32yank.exe（$(command -v win32yank.exe)）"
+        return
+    fi
+    local tmp
+    tmp="$(mktemp -d)"
+    curl -fsSL -o "$tmp/win32yank.zip" "https://github.com/equalsraf/win32yank/releases/latest/download/win32yank-x64.zip"
+    unzip -q "$tmp/win32yank.zip" win32yank.exe -d "$tmp"
+    sudo install -m 0755 "$tmp/win32yank.exe" /usr/local/bin/win32yank.exe
+    rm -rf "$tmp"
+    echo "入れた:   /usr/local/bin/win32yank.exe"
 }
 
 # === シェルのツール ===========================================================
@@ -345,6 +366,9 @@ if ((WITH_DOCKER)); then
     install_docker
 fi
 install_oh_my_posh
+if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
+    install_win32yank
+fi
 install_shell_tools
 install_python
 install_node
