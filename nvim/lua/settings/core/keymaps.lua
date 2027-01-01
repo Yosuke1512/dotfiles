@@ -37,8 +37,20 @@ map("i", "<C-k>", "<up>", opts)
 map("i", "<C-l>", "<right>", opts)
 
 
--- ブラウザを開く
-map("n", "<leader>o", "<cmd>!explorer.exe $(wslpath -w %)<CR>")
+-- 今のファイルを、種類に結びついたアプリで開く（.html ならブラウザ、.pdf なら PDF ビューア）
+-- WSL では Windows のアプリで開くよう wslview（bin/install.sh が入れる）を使う。
+-- 指定しないと vim.ui.open は xdg-open を先に選び、PDF などを WSLg の Linux のアプリで開いてしまう
+map("n", "<leader>o", function()
+    local path = vim.fn.expand("%:p")
+    if path == "" then
+        vim.notify("ファイルの名前がないので開けない", vim.log.levels.WARN)
+        return
+    end
+    local _, err = vim.ui.open(path, vim.fn.has("wsl") == 1 and { cmd = { "wslview" } } or nil)
+    if err then
+        vim.notify(err, vim.log.levels.ERROR)
+    end
+end, opts)
 
 --------------------------------------------------------------------------------
 -- neo-tree.nvim
