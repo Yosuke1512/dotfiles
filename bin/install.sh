@@ -190,6 +190,32 @@ install_win32yank() {
     echo "入れた:   /usr/local/bin/win32yank.exe"
 }
 
+# Google ドライブ（G:）は仮想ドライブで、WSL が自動でマウントしないことがあるので /etc/fstab に書く
+# nofail を付けて、G: がないとき（Google ドライブが未起動など）も WSL の起動を妨げないようにする
+setup_gdrive_mount() {
+    section "Google ドライブ（/mnt/g）のマウント"
+    if awk '$1 !~ /^#/ && $2 == "/mnt/g" { found = 1 } END { exit !found }' /etc/fstab; then
+        skip "/etc/fstab の /mnt/g"
+    else
+        # 末尾に改行がないと最後の行につながるので、足してから書く
+        if [[ -s /etc/fstab && -n "$(tail -c 1 /etc/fstab)" ]]; then
+            echo | sudo tee -a /etc/fstab >/dev/null
+        fi
+        echo "G: /mnt/g drvfs defaults,uid=$(id -u),gid=$(id -g),nofail 0 0" | sudo tee -a /etc/fstab >/dev/null
+        echo "書いた:   /etc/fstab に /mnt/g"
+    fi
+    if mountpoint -q /mnt/g; then
+        skip "/mnt/g のマウント"
+        return
+    fi
+    sudo mkdir -p /mnt/g
+    if sudo mount /mnt/g && mountpoint -q /mnt/g; then
+        echo "マウント: /mnt/g"
+    else
+        echo "注意: /mnt/g をマウントできませんでした。Windows で Google ドライブを起動してから sudo mount /mnt/g を実行してください" >&2
+    fi
+}
+
 # === シェルのツール ===========================================================
 install_shell_tools() {
     section "シェルのツール（bat、zoxide、fzf）"
@@ -368,6 +394,7 @@ fi
 install_oh_my_posh
 if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then
     install_win32yank
+    setup_gdrive_mount
 fi
 install_shell_tools
 install_python
